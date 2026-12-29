@@ -18,6 +18,7 @@ import {
 } from "../../src/packs/keyed-optional/index.js";
 import {
   ALL_TOOL_PACKS,
+  AUTOBAHNEN_RESOURCE_URI,
   SERVER_NAME,
   STATES_RESOURCE_URI,
   STATUS_RESOURCE_URI,
@@ -135,11 +136,11 @@ describe("MCP server assembly and protocol integration (InMemoryTransport)", () 
     }
   });
 
-  it("exposes de://status first and de://states second via resources/list and returns live JSON status with availableWithKey metadata", async () => {
+  it("exposes de://status, de://states, and de://autobahnen in canonical order via resources/list and returns live JSON status with availableWithKey metadata", async () => {
     const { client, close } = await connectClient(defaultConfig());
     try {
       const { resources } = await client.listResources();
-      expect(resources).toHaveLength(2);
+      expect(resources).toHaveLength(3);
       expect(resources[0]).toMatchObject({
         uri: STATUS_RESOURCE_URI,
         mimeType: "application/json",
@@ -147,6 +148,11 @@ describe("MCP server assembly and protocol integration (InMemoryTransport)", () 
       expect(resources[1]).toMatchObject({
         uri: STATES_RESOURCE_URI,
         name: "german-states",
+        mimeType: "application/json",
+      });
+      expect(resources[2]).toMatchObject({
+        uri: AUTOBAHNEN_RESOURCE_URI,
+        name: "german-autobahnen",
         mimeType: "application/json",
       });
 

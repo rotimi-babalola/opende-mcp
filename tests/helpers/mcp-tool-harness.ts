@@ -27,8 +27,12 @@ export {
   getToolText,
   jsonResponse,
   parseToolPayload,
+  readAutobahnenResource,
+  readJsonResource,
+  readStatesResource,
   readStatusResource,
   xmlResponse,
+  type ReadJsonResourceResult,
   type ToolCallOutput,
 } from "./web-test-helpers.js";
 

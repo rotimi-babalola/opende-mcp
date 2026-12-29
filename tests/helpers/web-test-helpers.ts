@@ -3,7 +3,14 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { expect, vi } from "vitest";
 import type { EdgeCache } from "../../src/core/cache.js";
 import type { Logger } from "../../src/core/logger.js";
-import { STATUS_RESOURCE_URI, type ServerStatusPayload } from "../../src/server.js";
+import {
+  AUTOBAHNEN_RESOURCE_URI,
+  STATES_RESOURCE_URI,
+  STATUS_RESOURCE_URI,
+  type AutobahnenResourcePayload,
+  type ServerStatusPayload,
+  type StatesResourcePayload,
+} from "../../src/server.js";
 
 export const EXPECTED_CORS_HEADERS: Readonly<Record<string, string>> = {
   "access-control-allow-origin": "*",
@@ -80,22 +87,45 @@ export function parseToolPayload<T = Record<string, unknown>>(result: ToolCallOu
   return JSON.parse(getToolText(result)) as T;
 }
 
-export async function readStatusResource(client: Client): Promise<{
+export interface ReadJsonResourceResult<T> {
   uri: string;
   mimeType: string | undefined;
   rawText: string;
-  payload: ServerStatusPayload;
-}> {
-  const result = await client.readResource({ uri: STATUS_RESOURCE_URI });
+  payload: T;
+}
+
+export async function readJsonResource<T>(
+  client: Client,
+  uri: string,
+): Promise<ReadJsonResourceResult<T>> {
+  const result = await client.readResource({ uri });
   expect(result.contents).toHaveLength(1);
   const first = result.contents[0];
   if (!first || !("text" in first) || typeof first.text !== "string") {
-    throw new Error("Expected de://status resource to return a text content block.");
+    throw new Error(`Expected ${uri} resource to return a text content block.`);
   }
   return {
     uri: first.uri,
     mimeType: first.mimeType,
     rawText: first.text,
-    payload: JSON.parse(first.text) as ServerStatusPayload,
+    payload: JSON.parse(first.text) as T,
   };
+}
+
+export async function readStatusResource(
+  client: Client,
+): Promise<ReadJsonResourceResult<ServerStatusPayload>> {
+  return readJsonResource<ServerStatusPayload>(client, STATUS_RESOURCE_URI);
+}
+
+export async function readStatesResource(
+  client: Client,
+): Promise<ReadJsonResourceResult<StatesResourcePayload>> {
+  return readJsonResource<StatesResourcePayload>(client, STATES_RESOURCE_URI);
+}
+
+export async function readAutobahnenResource(
+  client: Client,
+): Promise<ReadJsonResourceResult<AutobahnenResourcePayload>> {
+  return readJsonResource<AutobahnenResourcePayload>(client, AUTOBAHNEN_RESOURCE_URI);
 }

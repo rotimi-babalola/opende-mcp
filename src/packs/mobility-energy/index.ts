@@ -11,6 +11,8 @@ export {
   AUTOBAHN_SOURCE,
   DEFAULT_AUTOBAHN_SERVICES,
   autobahnStatusTool,
+  compareRoadIds,
+  normalizeRoadId,
   type AutobahnService,
   type AutobahnServiceCount,
   type DegradedAutobahnService,
