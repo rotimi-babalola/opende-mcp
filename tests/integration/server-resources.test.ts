@@ -21,16 +21,23 @@ import {
   resolveTagesschauRegionId,
 } from "../../src/packs/business-civic/index.js";
 import { BUNDESLAND_CODES } from "../../src/packs/geo-calendar/index.js";
+import { compareRoadIds, normalizeRoadId } from "../../src/packs/mobility-energy/index.js";
 import {
+  AUTOBAHNEN_RESOURCE_URI,
   STATES_RESOURCE_URI,
   STATUS_RESOURCE_URI,
   assembleMcpServer,
   createMcpServer,
+  type AutobahnOrientation,
+  type AutobahnTier,
   type CreateMcpServerOptions,
   type StateReferenceEntry,
-  type StatesResourcePayload,
 } from "../../src/server.js";
-import { readStatusResource } from "../helpers/mcp-tool-harness.js";
+import {
+  readAutobahnenResource,
+  readStatesResource,
+  readStatusResource,
+} from "../helpers/mcp-tool-harness.js";
 
 const EXPECTED_STATES: readonly StateReferenceEntry[] = [
   {
@@ -179,6 +186,49 @@ const EXPECTED_STATES: readonly StateReferenceEntry[] = [
   },
 ];
 
+const CANONICAL_RESOURCE_URIS = [
+  STATUS_RESOURCE_URI,
+  STATES_RESOURCE_URI,
+  AUTOBAHNEN_RESOURCE_URI,
+] as const;
+
+const REQUIRED_NATIONAL_ROAD_IDS = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9"] as const;
+
+const REQUIRED_REGIONAL_ROAD_IDS = [
+  "A10",
+  "A14",
+  "A20",
+  "A24",
+  "A27",
+  "A30",
+  "A31",
+  "A38",
+  "A40",
+  "A42",
+  "A44",
+  "A45",
+  "A57",
+  "A61",
+  "A66",
+  "A71",
+  "A72",
+  "A73",
+  "A81",
+  "A92",
+  "A93",
+  "A95",
+  "A96",
+  "A99",
+] as const;
+
+const VALID_TIERS: ReadonlySet<AutobahnTier> = new Set(["national", "regional"]);
+const VALID_ORIENTATIONS: ReadonlySet<AutobahnOrientation> = new Set([
+  "north-south",
+  "west-east",
+  "ring",
+  "regional",
+]);
+
 function cliConfig(
   argv: readonly string[] = [],
   env: Readonly<Record<string, string | undefined>> = {},
@@ -205,35 +255,15 @@ async function connectResourceClient(config: ServerConfig, options?: CreateMcpSe
   };
 }
 
-async function readStatesResource(client: Client): Promise<{
-  uri: string;
-  mimeType: string | undefined;
-  rawText: string;
-  payload: StatesResourcePayload;
-}> {
-  const result = await client.readResource({ uri: STATES_RESOURCE_URI });
-  expect(result.contents).toHaveLength(1);
-  const first = result.contents[0];
-  if (!first || !("text" in first) || typeof first.text !== "string") {
-    throw new Error("Expected de://states resource to return a text content block.");
-  }
-  return {
-    uri: first.uri,
-    mimeType: first.mimeType,
-    rawText: first.text,
-    payload: JSON.parse(first.text) as StatesResourcePayload,
-  };
-}
-
 describe("MCP static reference resources protocol integration (InMemoryTransport)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
-  it("additively exposes registeredResources on assembleMcpServer while keeping de://status backwards-compatible", async () => {
+  it("additively exposes all three registeredResources on assembleMcpServer while keeping de://status backwards-compatible", async () => {
     const assembled = assembleMcpServer(cliConfig(), { edgeCache: null });
-    expect(assembled.registeredResources).toEqual([STATUS_RESOURCE_URI, STATES_RESOURCE_URI]);
+    expect(assembled.registeredResources).toEqual([...CANONICAL_RESOURCE_URIS]);
 
     const { client, close } = await connectResourceClient(cliConfig());
     try {
@@ -253,14 +283,11 @@ describe("MCP static reference resources protocol integration (InMemoryTransport
     }
   });
 
-  it("advertises de://status first and de://states second with required metadata via resources/list", async () => {
+  it("advertises de://status, de://states, and de://autobahnen in exact canonical order with required metadata via resources/list", async () => {
     const { client, close } = await connectResourceClient(cliConfig());
     try {
       const { resources } = await client.listResources();
-      expect(resources.map((resource) => resource.uri)).toEqual([
-        STATUS_RESOURCE_URI,
-        STATES_RESOURCE_URI,
-      ]);
+      expect(resources.map((resource) => resource.uri)).toEqual([...CANONICAL_RESOURCE_URIS]);
 
       expect(resources[0]).toMatchObject({
         uri: STATUS_RESOURCE_URI,
@@ -277,6 +304,14 @@ describe("MCP static reference resources protocol integration (InMemoryTransport
         mimeType: "application/json",
       });
       expect(resources[1]?.description).toBeTruthy();
+
+      expect(resources[2]).toMatchObject({
+        uri: AUTOBAHNEN_RESOURCE_URI,
+        name: "german-autobahnen",
+        title: "German Autobahn Corridors Reference",
+        mimeType: "application/json",
+      });
+      expect(resources[2]?.description).toBeTruthy();
     } finally {
       await close();
     }
@@ -338,7 +373,117 @@ describe("MCP static reference resources protocol integration (InMemoryTransport
     }
   });
 
-  it("exposes and serves de://states unconditionally under pack-filtered CLI and request configurations", async () => {
+  it("returns compact, deterministic JSON for de://autobahnen with curated corridors, strict schema invariants, and cross-module consistency", async () => {
+    const { client, close } = await connectResourceClient(cliConfig());
+    try {
+      const [statesRead, firstRead, secondRead] = await Promise.all([
+        readStatesResource(client),
+        readAutobahnenResource(client),
+        readAutobahnenResource(client),
+      ]);
+
+      expect(firstRead.uri).toBe(AUTOBAHNEN_RESOURCE_URI);
+      expect(firstRead.mimeType).toBe("application/json");
+      expect(firstRead.rawText).toBe(secondRead.rawText);
+      expect(firstRead.rawText.length).toBeLessThan(DEFAULT_MAX_RESPONSE_CHARS);
+      expect(firstRead.rawText.length).toBeLessThanOrEqual(10_000);
+
+      const { payload } = firstRead;
+      expect(Object.keys(payload).sort()).toEqual(["autobahnen", "count", "numberingGuide"]);
+      expect(payload.count).toBe(payload.autobahnen.length);
+      expect(payload.count).toBeGreaterThanOrEqual(40);
+      expect(payload.count).toBeLessThanOrEqual(55);
+
+      // Verify numberingGuide covers 1-/2-/3-digit conventions and live discovery fallback
+      expect(payload.numberingGuide).toMatch(/single-digit|1-digit/i);
+      expect(payload.numberingGuide).toMatch(/odd/i);
+      expect(payload.numberingGuide).toMatch(/north/i);
+      expect(payload.numberingGuide).toMatch(/even/i);
+      expect(payload.numberingGuide).toMatch(/west|east/i);
+      expect(payload.numberingGuide).toMatch(/two-digit|2-digit/i);
+      expect(payload.numberingGuide).toMatch(/three-digit|3-digit/i);
+      expect(payload.numberingGuide).toContain("de_autobahn_status");
+      expect(payload.numberingGuide).toContain("roadId");
+      expect(payload.numberingGuide).toContain("verkehr.autobahn.de");
+
+      const roadIds = payload.autobahnen.map((entry) => entry.roadId);
+      const uniqueRoadIds = new Set(roadIds);
+      expect(uniqueRoadIds.size).toBe(roadIds.length);
+      expect([...roadIds].sort(compareRoadIds)).toEqual(roadIds);
+
+      for (const nationalId of REQUIRED_NATIONAL_ROAD_IDS) {
+        expect(uniqueRoadIds.has(nationalId)).toBe(true);
+      }
+      for (const regionalId of REQUIRED_REGIONAL_ROAD_IDS) {
+        expect(uniqueRoadIds.has(regionalId)).toBe(true);
+      }
+
+      const validStateCodesFromResource = new Set(statesRead.payload.states.map((s) => s.code));
+      const validStateCodesFromPack = new Set<string>(BUNDESLAND_CODES);
+      const coveredStates = new Set<string>();
+
+      for (const entry of payload.autobahnen) {
+        expect(Object.keys(entry).sort()).toEqual([
+          "corridor",
+          "orientation",
+          "roadId",
+          "states",
+          "tier",
+        ]);
+        expect(entry.roadId).toMatch(/^A[1-9]\d?$/);
+        expect(normalizeRoadId(entry.roadId)).toBe(entry.roadId);
+        expect(VALID_TIERS.has(entry.tier)).toBe(true);
+        expect(VALID_ORIENTATIONS.has(entry.orientation)).toBe(true);
+
+        const numericId = Number(entry.roadId.slice(1));
+        if (numericId <= 9) {
+          expect(entry.tier).toBe("national");
+          expect(entry.orientation).toBe(numericId % 2 === 1 ? "north-south" : "west-east");
+        } else {
+          expect(entry.tier).toBe("regional");
+        }
+
+        expect(entry.corridor.trim().length).toBeGreaterThan(0);
+        expect(entry.corridor).toBe(entry.corridor.trim());
+
+        expect(Array.isArray(entry.states)).toBe(true);
+        expect(entry.states.length).toBeGreaterThan(0);
+        expect(new Set(entry.states).size).toBe(entry.states.length);
+        for (const stateCode of entry.states) {
+          expect(validStateCodesFromPack.has(stateCode)).toBe(true);
+          expect(validStateCodesFromResource.has(stateCode)).toBe(true);
+          coveredStates.add(stateCode);
+        }
+      }
+
+      // Geographic balance across all 16 federal states and anchor corridor sanity checks
+      expect(coveredStates.size).toBe(16);
+
+      const byId = new Map(payload.autobahnen.map((entry) => [entry.roadId, entry]));
+      expect(byId.get("A9")).toMatchObject({
+        tier: "national",
+        orientation: "north-south",
+      });
+      expect(byId.get("A9")?.corridor).toMatch(/Berlin.*München/);
+      expect(byId.get("A9")?.states).toContain("BY");
+      expect(byId.get("A10")).toMatchObject({
+        tier: "regional",
+        orientation: "ring",
+      });
+      expect(byId.get("A10")?.states).toContain("BB");
+      expect(byId.get("A99")).toMatchObject({
+        tier: "regional",
+        orientation: "ring",
+        states: ["BY"],
+      });
+      expect(byId.get("A40")?.states).toContain("NW");
+      expect(byId.get("A20")?.states).toContain("MV");
+    } finally {
+      await close();
+    }
+  });
+
+  it("exposes and serves de://states and de://autobahnen unconditionally under pack-filtered CLI and request configurations", async () => {
     const configs: readonly ServerConfig[] = [
       cliConfig(["--packs", "geo"]),
       cliConfig(["--packs", "business"]),
@@ -350,14 +495,16 @@ describe("MCP static reference resources protocol integration (InMemoryTransport
       const { client, close } = await connectResourceClient(config);
       try {
         const { resources } = await client.listResources();
-        expect(resources.map((resource) => resource.uri)).toEqual([
-          STATUS_RESOURCE_URI,
-          STATES_RESOURCE_URI,
-        ]);
+        expect(resources.map((resource) => resource.uri)).toEqual([...CANONICAL_RESOURCE_URIS]);
 
-        const states = await readStatesResource(client);
+        const [states, autobahnen] = await Promise.all([
+          readStatesResource(client),
+          readAutobahnenResource(client),
+        ]);
         expect(states.payload.count).toBe(16);
         expect(states.payload.states).toEqual(EXPECTED_STATES);
+        expect(autobahnen.payload.count).toBe(autobahnen.payload.autobahnen.length);
+        expect(autobahnen.payload.count).toBeGreaterThanOrEqual(40);
       } finally {
         await close();
       }
@@ -387,6 +534,8 @@ describe("MCP static reference resources protocol integration (InMemoryTransport
 
       const states = await readStatesResource(client);
       expect(states.payload.count).toBe(16);
+      const autobahnen = await readAutobahnenResource(client);
+      expect(autobahnen.payload.count).toBe(autobahnen.payload.autobahnen.length);
       expect(fetchMock).not.toHaveBeenCalled();
       expect(rateLimiterSpy).not.toHaveBeenCalled();
 
@@ -415,9 +564,13 @@ describe("MCP static reference resources protocol integration (InMemoryTransport
 
     const { client, close } = await connectResourceClient(config);
     try {
-      const states = await readStatesResource(client);
+      const [states, autobahnen] = await Promise.all([
+        readStatesResource(client),
+        readAutobahnenResource(client),
+      ]);
       for (const secret of secrets) {
         expect(states.rawText).not.toContain(secret);
+        expect(autobahnen.rawText).not.toContain(secret);
       }
 
       await expect(client.readResource({ uri: "de://unknown" })).rejects.toSatisfy(

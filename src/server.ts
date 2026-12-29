@@ -24,8 +24,13 @@ import { mobilityEnergyPack } from "./packs/mobility-energy/index.js";
 import { weatherSafetyPack } from "./packs/weather-safety/index.js";
 import { registerBuiltInPrompts } from "./prompts/index.js";
 import {
+  AUTOBAHNEN_RESOURCE_URI,
   STATES_RESOURCE_URI,
   registerStaticResources,
+  type AutobahnOrientation,
+  type AutobahnReferenceEntry,
+  type AutobahnTier,
+  type AutobahnenResourcePayload,
   type IsoBundeslandCode,
   type StateReferenceEntry,
   type StatesResourceNotes,
@@ -33,7 +38,12 @@ import {
 } from "./resources/index.js";
 
 export {
+  AUTOBAHNEN_RESOURCE_URI,
   STATES_RESOURCE_URI,
+  type AutobahnOrientation,
+  type AutobahnReferenceEntry,
+  type AutobahnTier,
+  type AutobahnenResourcePayload,
   type IsoBundeslandCode,
   type StateReferenceEntry,
   type StatesResourceNotes,

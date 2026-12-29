@@ -7,6 +7,7 @@ import { latestIsoTimestamp } from "../../core/text.js";
 import {
   AUTOBAHN_SERVICES,
   autobahnRoadsResponseSchema,
+  compareRoadIds,
   createAutobahnServiceResponseSchema,
   filterAndRankAutobahnItems,
   interleaveServiceBuckets,
@@ -18,7 +19,13 @@ import {
   type RawAutobahnItem,
 } from "./autobahn-normalize.js";
 
-export { AUTOBAHN_SERVICES, type AutobahnService, type NormalizedAutobahnItem };
+export {
+  AUTOBAHN_SERVICES,
+  compareRoadIds,
+  normalizeRoadId,
+  type AutobahnService,
+  type NormalizedAutobahnItem,
+};
 
 export const AUTOBAHN_SOURCE = "verkehr.autobahn.de";
 export const AUTOBAHN_API_BASE_URL = "https://verkehr.autobahn.de/o/autobahn";
