@@ -23,6 +23,22 @@ import { keyedOptionalPack } from "./packs/keyed-optional/index.js";
 import { mobilityEnergyPack } from "./packs/mobility-energy/index.js";
 import { weatherSafetyPack } from "./packs/weather-safety/index.js";
 import { registerBuiltInPrompts } from "./prompts/index.js";
+import {
+  STATES_RESOURCE_URI,
+  registerStaticResources,
+  type IsoBundeslandCode,
+  type StateReferenceEntry,
+  type StatesResourceNotes,
+  type StatesResourcePayload,
+} from "./resources/index.js";
+
+export {
+  STATES_RESOURCE_URI,
+  type IsoBundeslandCode,
+  type StateReferenceEntry,
+  type StatesResourceNotes,
+  type StatesResourcePayload,
+};
 
 export const SERVER_NAME = "opende-mcp";
 export const STATUS_RESOURCE_URI = "de://status";
@@ -69,6 +85,7 @@ export interface AssembledMcpServer {
   summary: RegistrationSummary;
   version: string;
   registeredPrompts: string[];
+  registeredResources: string[];
 }
 
 export interface ServerStatusPayload {
@@ -170,12 +187,15 @@ export function assembleMcpServer(
   const registeredPrompts = registerBuiltInPrompts(server, summary);
 
   registerStatusResource(server, version, summary, http);
+  const staticResources = registerStaticResources(server);
+  const registeredResources = [STATUS_RESOURCE_URI, ...staticResources];
 
   return {
     server,
     summary,
     version,
     registeredPrompts,
+    registeredResources,
   };
 }
 
