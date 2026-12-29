@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { READ_ONLY_TOOL_ANNOTATIONS } from "../../../src/core/registry.js";
 import {
+  BUNDESLAND_TO_TAGESSCHAU_REGION_ID,
+  TAGESSCHAU_REGION_NAMES,
+  resolveTagesschauRegionId,
+} from "../../../src/packs/business-civic/index.js";
+import {
   BUNDESLAENDER,
   BUNDESLAND_CODES,
   BundeslandCode,
@@ -60,118 +65,150 @@ describe("BundeslandCode & 16-state metadata catalog", () => {
     expect(() => BundeslandCode.parse("")).toThrow();
   });
 
-  it("maps all 16 states to exact German/English names, 2-digit AGS keys (01..16), and mehr-schulferien slugs", () => {
+  it("maps all 16 states to exact German/English names, capitals, 2-digit AGS keys (01..16), Tagesschau regionIds (1..16), and mehr-schulferien slugs", () => {
     const expectedAllStates = [
       {
         code: "BW",
         nameDe: "Baden-Württemberg",
         nameEn: "Baden-Württemberg",
+        capital: "Stuttgart",
         agsKey: "08",
+        tagesschauRegionId: 1,
         schulferienSlug: "baden-wuerttemberg",
       },
       {
         code: "BY",
         nameDe: "Bayern",
         nameEn: "Bavaria",
+        capital: "München",
         agsKey: "09",
+        tagesschauRegionId: 2,
         schulferienSlug: "bayern",
       },
       {
         code: "BE",
         nameDe: "Berlin",
         nameEn: "Berlin",
+        capital: "Berlin",
         agsKey: "11",
+        tagesschauRegionId: 3,
         schulferienSlug: "berlin",
       },
       {
         code: "BB",
         nameDe: "Brandenburg",
         nameEn: "Brandenburg",
+        capital: "Potsdam",
         agsKey: "12",
+        tagesschauRegionId: 4,
         schulferienSlug: "brandenburg",
       },
       {
         code: "HB",
         nameDe: "Bremen",
         nameEn: "Bremen",
+        capital: "Bremen",
         agsKey: "04",
+        tagesschauRegionId: 5,
         schulferienSlug: "bremen",
       },
       {
         code: "HH",
         nameDe: "Hamburg",
         nameEn: "Hamburg",
+        capital: "Hamburg",
         agsKey: "02",
+        tagesschauRegionId: 6,
         schulferienSlug: "hamburg",
       },
       {
         code: "HE",
         nameDe: "Hessen",
         nameEn: "Hesse",
+        capital: "Wiesbaden",
         agsKey: "06",
+        tagesschauRegionId: 7,
         schulferienSlug: "hessen",
       },
       {
         code: "MV",
         nameDe: "Mecklenburg-Vorpommern",
         nameEn: "Mecklenburg-Western Pomerania",
+        capital: "Schwerin",
         agsKey: "13",
+        tagesschauRegionId: 8,
         schulferienSlug: "mecklenburg-vorpommern",
       },
       {
         code: "NI",
         nameDe: "Niedersachsen",
         nameEn: "Lower Saxony",
+        capital: "Hannover",
         agsKey: "03",
+        tagesschauRegionId: 9,
         schulferienSlug: "niedersachsen",
       },
       {
         code: "NW",
         nameDe: "Nordrhein-Westfalen",
         nameEn: "North Rhine-Westphalia",
+        capital: "Düsseldorf",
         agsKey: "05",
+        tagesschauRegionId: 10,
         schulferienSlug: "nordrhein-westfalen",
       },
       {
         code: "RP",
         nameDe: "Rheinland-Pfalz",
         nameEn: "Rhineland-Palatinate",
+        capital: "Mainz",
         agsKey: "07",
+        tagesschauRegionId: 11,
         schulferienSlug: "rheinland-pfalz",
       },
       {
         code: "SL",
         nameDe: "Saarland",
         nameEn: "Saarland",
+        capital: "Saarbrücken",
         agsKey: "10",
+        tagesschauRegionId: 12,
         schulferienSlug: "saarland",
       },
       {
         code: "SN",
         nameDe: "Sachsen",
         nameEn: "Saxony",
+        capital: "Dresden",
         agsKey: "14",
+        tagesschauRegionId: 13,
         schulferienSlug: "sachsen",
       },
       {
         code: "ST",
         nameDe: "Sachsen-Anhalt",
         nameEn: "Saxony-Anhalt",
+        capital: "Magdeburg",
         agsKey: "15",
+        tagesschauRegionId: 14,
         schulferienSlug: "sachsen-anhalt",
       },
       {
         code: "SH",
         nameDe: "Schleswig-Holstein",
         nameEn: "Schleswig-Holstein",
+        capital: "Kiel",
         agsKey: "01",
+        tagesschauRegionId: 15,
         schulferienSlug: "schleswig-holstein",
       },
       {
         code: "TH",
         nameDe: "Thüringen",
         nameEn: "Thuringia",
+        capital: "Erfurt",
         agsKey: "16",
+        tagesschauRegionId: 16,
         schulferienSlug: "thueringen",
       },
     ] as const;
@@ -184,10 +221,16 @@ describe("BundeslandCode & 16-state metadata catalog", () => {
       expect(resolveBundeslandCodeFromAgsKey(expected.agsKey)).toBe(expected.code);
       expect(resolveBundeslandCodeFromName(expected.nameDe)).toBe(expected.code);
       expect(resolveBundeslandCodeFromName(expected.nameEn)).toBe(expected.code);
+      expect(BUNDESLAND_TO_TAGESSCHAU_REGION_ID[expected.code]).toBe(expected.tagesschauRegionId);
+      expect(resolveTagesschauRegionId(expected.code)).toBe(expected.tagesschauRegionId);
+      expect(TAGESSCHAU_REGION_NAMES[expected.tagesschauRegionId]).toBe(expected.nameDe);
     }
 
     expect(entries.map((entry) => entry.agsKey).sort()).toEqual(
       Array.from({ length: 16 }, (_, idx) => String(idx + 1).padStart(2, "0")),
+    );
+    expect(entries.map((entry) => entry.tagesschauRegionId)).toEqual(
+      Array.from({ length: 16 }, (_, idx) => idx + 1),
     );
   });
 

@@ -5,7 +5,12 @@ export default defineConfig({
     environment: "node",
     coverage: {
       provider: "v8",
-      include: ["src/core/**/*.ts", "src/packs/**/*.ts", "src/prompts/**/*.ts"],
+      include: [
+        "src/core/**/*.ts",
+        "src/packs/**/*.ts",
+        "src/prompts/**/*.ts",
+        "src/resources/**/*.ts",
+      ],
       exclude: ["**/*.d.ts", "**/*.test.ts"],
       thresholds: {
         lines: 85,

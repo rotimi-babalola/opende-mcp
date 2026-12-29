@@ -8,10 +8,12 @@ export {
   BUNDESLAENDER,
   BUNDESLAND_CODES,
   BundeslandCode,
+  TAGESSCHAU_REGION_IDS,
   resolveBundeslandCode,
   resolveBundeslandCodeFromAgsKey,
   resolveBundeslandCodeFromName,
   type BundeslandInfo,
+  type TagesschauRegionId,
 } from "./bundesland.js";
 export { getBerlinDateHour, isoCalendarDateSchema, type BerlinDateHour } from "./calendar-dates.js";
 export {

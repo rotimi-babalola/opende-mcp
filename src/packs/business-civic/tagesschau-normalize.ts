@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { normalizeHttpUrl, stripHtmlToText } from "../../core/text.js";
-import type { BundeslandCode } from "../geo-calendar/index.js";
+import {
+  BUNDESLAENDER,
+  BUNDESLAND_CODES,
+  type BundeslandCode,
+  type TagesschauRegionId,
+} from "../geo-calendar/index.js";
+
+export type { TagesschauRegionId };
 
 export const TAGESSCHAU_MODES = ["homepage", "news", "search"] as const;
 export type TagesschauMode = (typeof TAGESSCHAU_MODES)[number];
@@ -8,47 +15,22 @@ export type TagesschauMode = (typeof TAGESSCHAU_MODES)[number];
 export const TAGESSCHAU_RESSORTS = ["inland", "ausland", "wirtschaft", "wissen", "sport"] as const;
 export type TagesschauRessort = (typeof TAGESSCHAU_RESSORTS)[number];
 
-export const TAGESSCHAU_REGION_NAMES = {
-  1: "Baden-Württemberg",
-  2: "Bayern",
-  3: "Berlin",
-  4: "Brandenburg",
-  5: "Bremen",
-  6: "Hamburg",
-  7: "Hessen",
-  8: "Mecklenburg-Vorpommern",
-  9: "Niedersachsen",
-  10: "Nordrhein-Westfalen",
-  11: "Rheinland-Pfalz",
-  12: "Saarland",
-  13: "Sachsen",
-  14: "Sachsen-Anhalt",
-  15: "Schleswig-Holstein",
-  16: "Thüringen",
-} as const;
-
-export type TagesschauRegionId = keyof typeof TAGESSCHAU_REGION_NAMES;
+export const TAGESSCHAU_REGION_NAMES: Readonly<Record<TagesschauRegionId, string>> = Object.freeze(
+  Object.fromEntries(
+    BUNDESLAND_CODES.map((code) => [
+      BUNDESLAENDER[code].tagesschauRegionId,
+      BUNDESLAENDER[code].nameDe,
+    ]),
+  ) as Record<TagesschauRegionId, string>,
+);
 
 export const BUNDESLAND_TO_TAGESSCHAU_REGION_ID: Readonly<
   Record<BundeslandCode, TagesschauRegionId>
-> = Object.freeze({
-  BW: 1,
-  BY: 2,
-  BE: 3,
-  BB: 4,
-  HB: 5,
-  HH: 6,
-  HE: 7,
-  MV: 8,
-  NI: 9,
-  NW: 10,
-  RP: 11,
-  SL: 12,
-  SN: 13,
-  ST: 14,
-  SH: 15,
-  TH: 16,
-});
+> = Object.freeze(
+  Object.fromEntries(
+    BUNDESLAND_CODES.map((code) => [code, BUNDESLAENDER[code].tagesschauRegionId]),
+  ) as Record<BundeslandCode, TagesschauRegionId>,
+);
 
 export function resolveTagesschauRegionId(code: BundeslandCode): TagesschauRegionId {
   return BUNDESLAND_TO_TAGESSCHAU_REGION_ID[code];
