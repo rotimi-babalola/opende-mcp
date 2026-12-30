@@ -13,10 +13,7 @@ const { content } = Astro.props;
 
 <section class="band band-canvas" aria-labelledby="client-setup">
   <div class="container">
-    <div class="section-head">
-      <h2 class="section-title" id="client-setup">{content.clients.heading}</h2>
-      <p class="section-lead">{content.clients.lead}</p>
-    </div>
+    <h2 class="section-title" id="client-setup">{content.clients.heading}</h2>
 
     <div class="clients-grid">
       {
@@ -76,6 +73,7 @@ const { content } = Astro.props;
 
 <style>
   .clients-grid {
+    margin-top: var(--space-2xl);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2xl) var(--space-xl);

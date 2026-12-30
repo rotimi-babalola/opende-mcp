@@ -62,7 +62,6 @@ export interface LocaleContent {
     lead: string;
     primaryCta: string;
     secondaryCta: string;
-    panelMeta: string;
     endpointLabel: string;
     specToolsCaption: string;
     specPacksCaption: string;
@@ -71,12 +70,10 @@ export interface LocaleContent {
     healthLink: string;
     mcpLink: string;
     directoryTitle: string;
-    directoryTag: string;
     packs: readonly PackSummary[];
   };
   clients: {
     heading: string;
-    lead: string;
     claudeConnectorNote: string;
     openCodeCliLabel: string;
     openCodeV1Note: string;
@@ -99,11 +96,9 @@ export interface LocaleContent {
   };
   prompts: {
     heading: string;
-    lead: string;
     items: readonly SamplePrompt[];
   };
   footer: {
-    summary: string;
     endpointsHeading: string;
     resourcesHeading: string;
     healthLink: string;
@@ -111,6 +106,5 @@ export interface LocaleContent {
     githubLink: string;
     statusResourceLabel: string;
     switchLocaleLink: string;
-    runtimeLabel: string;
   };
 }

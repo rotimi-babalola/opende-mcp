@@ -59,19 +59,17 @@ export const EN_CONTENT: LocaleContent = {
   },
   hero: {
     title: "Open German data for MCP clients.",
-    lead: `Zero-install remote Streamable HTTP MCP server wrapping ${DEFAULT_TOOL_COUNT} zero-key tools across ${DEFAULT_PACK_COUNT} default German and EU public data packs.`,
+    lead: "Remote MCP server for German and EU public APIs, with no local install.",
     primaryCta: "Connect your client",
     secondaryCta: "GitHub documentation",
-    panelMeta: "Streamable HTTP endpoint",
-    endpointLabel: "MCP endpoint",
+    endpointLabel: "Streamable HTTP endpoint",
     specToolsCaption: "Zero-key tools",
     specPacksCaption: "Default packs",
     specRuntimeValue: "Stateless",
     specRuntimeCaption: "Cloudflare Workers",
-    healthLink: "Health Check (/healthz)",
-    mcpLink: "MCP Endpoint (/mcp)",
+    healthLink: "Health check (/healthz)",
+    mcpLink: "MCP endpoint (/mcp)",
     directoryTitle: "Default open-data packs",
-    directoryTag: "No API key required",
     packs: [
       {
         name: "geo",
@@ -97,8 +95,7 @@ export const EN_CONTENT: LocaleContent = {
   },
   clients: {
     heading: "Connect your MCP client",
-    lead: "Copy a snippet below to connect directly to this deployment without installing Node.js.",
-    claudeConnectorNote: `Or add \`${MCP_ENDPOINT_URL}\` directly in Settings → Connectors if supported.`,
+    claudeConnectorNote: `Or add \`${MCP_ENDPOINT_URL}\` in Settings → Connectors if supported.`,
     openCodeCliLabel: "Or add via OpenCode CLI:",
     openCodeV1Note:
       'OpenCode 1.x: place `"opende"` directly under `"mcp"` without the servers wrapper.',
@@ -111,10 +108,10 @@ export const EN_CONTENT: LocaleContent = {
   },
   keyed: {
     heading: "Optional keyed tools",
-    lead: "This Worker stores zero third-party API keys. All 3 optional keyed tools are off by default and unlock strictly per request when you supply your own personal key header.",
+    lead: "The server stores no third-party API keys. All 3 optional tools stay off unless you pass your key in a request header.",
     colTool: "Tool",
     colHeader: "Request header",
-    colApi: "Upstream API",
+    colApi: "Data source",
     rows: [
       {
         tool: "de_fuel_prices",
@@ -132,12 +129,11 @@ export const EN_CONTENT: LocaleContent = {
         source: "Bundestag Lobbyregister",
       },
     ],
-    statusNote: `Read the \`${STATUS_RESOURCE_URI}\` MCP resource at any time for registration links and active tool counts.`,
+    statusNote: `Read the \`${STATUS_RESOURCE_URI}\` MCP resource for registration links and active tool counts.`,
     snippetHeading: "Header configuration example",
   },
   prompts: {
     heading: "Sample prompts",
-    lead: "Ask your connected assistant across live German civic, infrastructure, weather, and business data.",
     items: [
       {
         quote: "“Check current weather, active NINA civil warnings, and air quality for Munich.”",
@@ -164,15 +160,12 @@ export const EN_CONTENT: LocaleContent = {
     ],
   },
   footer: {
-    summary:
-      "Zero-install remote Streamable HTTP MCP server wrapping open German and EU public datasets.",
     endpointsHeading: "Endpoints",
     resourcesHeading: "Resources",
-    healthLink: "Health Check (/healthz)",
-    mcpLink: "MCP Endpoint (/mcp)",
-    githubLink: "GitHub Documentation",
+    healthLink: "Health check (/healthz)",
+    mcpLink: "MCP endpoint (/mcp)",
+    githubLink: "GitHub documentation",
     statusResourceLabel: "Status resource:",
     switchLocaleLink: "Deutsche Version (/de/)",
-    runtimeLabel: "Stateless Cloudflare Workers runtime",
   },
 };

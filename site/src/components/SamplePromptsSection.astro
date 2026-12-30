@@ -10,10 +10,7 @@ const { content } = Astro.props;
 
 <section class="band band-mineral" aria-labelledby="sample-prompts">
   <div class="container prompts-layout">
-    <div class="prompts-intro">
-      <h2 class="section-title" id="sample-prompts">{content.prompts.heading}</h2>
-      <p class="section-lead">{content.prompts.lead}</p>
-    </div>
+    <h2 class="section-title" id="sample-prompts">{content.prompts.heading}</h2>
 
     <ul class="prompt-list">
       {
@@ -38,16 +35,6 @@ const { content } = Astro.props;
 
   .prompts-layout > * {
     min-width: 0;
-  }
-
-  .prompts-intro {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-  }
-
-  .prompts-intro .section-lead {
-    color: var(--color-muted-mineral);
   }
 
   .prompt-list {

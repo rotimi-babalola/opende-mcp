@@ -59,11 +59,10 @@ export const DE_CONTENT: LocaleContent = {
   },
   hero: {
     title: "Offene deutsche Daten für MCP-Clients.",
-    lead: `Installationsfreier Remote-MCP-Server (Streamable HTTP) mit ${DEFAULT_TOOL_COUNT} Tools ohne API-Schlüssel in ${DEFAULT_PACK_COUNT} Standard-Paketen für deutsche und europäische offene Daten.`,
+    lead: "Remote-MCP-Server für offene deutsche und europäische APIs, ohne lokale Installation.",
     primaryCta: "Client verbinden",
     secondaryCta: "GitHub-Dokumentation",
-    panelMeta: "Streamable-HTTP-Endpunkt",
-    endpointLabel: "MCP-Endpunkt",
+    endpointLabel: "Streamable-HTTP-Endpunkt",
     specToolsCaption: "Tools ohne API-Key",
     specPacksCaption: "Standard-Pakete",
     specRuntimeValue: "Stateless",
@@ -71,7 +70,6 @@ export const DE_CONTENT: LocaleContent = {
     healthLink: "Health-Check (/healthz)",
     mcpLink: "MCP-Endpunkt (/mcp)",
     directoryTitle: "Standard-Datenpakete",
-    directoryTag: "Kein API-Key nötig",
     packs: [
       {
         name: "geo",
@@ -98,9 +96,8 @@ export const DE_CONTENT: LocaleContent = {
   },
   clients: {
     heading: "MCP-Client verbinden",
-    lead: "Kopiere das passende Snippet, um dich direkt ohne Node.js-Installation mit diesem Deployment zu verbinden.",
-    claudeConnectorNote: `Oder füge \`${MCP_ENDPOINT_URL}\` direkt unter Einstellungen → Connectors hinzu, sofern unterstützt.`,
-    openCodeCliLabel: "Oder direkt per OpenCode-CLI hinzufügen:",
+    claudeConnectorNote: `Oder füge \`${MCP_ENDPOINT_URL}\` unter Einstellungen → Connectors hinzu, sofern unterstützt.`,
+    openCodeCliLabel: "Oder per OpenCode-CLI hinzufügen:",
     openCodeV1Note:
       'OpenCode 1.x: Platziere `"opende"` direkt unter `"mcp"` ohne den servers-Wrapper.',
   },
@@ -112,10 +109,10 @@ export const DE_CONTENT: LocaleContent = {
   },
   keyed: {
     heading: "Optionale Keyed-Tools",
-    lead: "Dieser Worker speichert keinerlei Drittanbieter-API-Schlüssel. Alle 3 optionalen Keyed-Tools sind standardmäßig deaktiviert und werden streng pro Anfrage über deinen persönlichen Key-Header freigeschaltet.",
+    lead: "Der Server speichert keine Drittanbieter-API-Schlüssel. Alle 3 optionalen Tools bleiben deaktiviert, bis du deinen Schlüssel im Request-Header sendest.",
     colTool: "Tool",
     colHeader: "Request-Header",
-    colApi: "Upstream-API",
+    colApi: "Datenquelle",
     rows: [
       {
         tool: "de_fuel_prices",
@@ -133,12 +130,11 @@ export const DE_CONTENT: LocaleContent = {
         source: "Bundestag-Lobbyregister",
       },
     ],
-    statusNote: `Lies jederzeit die MCP-Ressource \`${STATUS_RESOURCE_URI}\` für Registrierungslinks und aktive Tool-Zahlen.`,
+    statusNote: `Die MCP-Ressource \`${STATUS_RESOURCE_URI}\` liefert Registrierungslinks und aktive Tool-Zahlen.`,
     snippetHeading: "Beispiel für Header-Konfiguration",
   },
   prompts: {
     heading: "Beispiel-Prompts",
-    lead: "Frage deinen verbundenen Assistenten nach aktuellen Daten aus Verwaltung, Infrastruktur, Wetter und Wirtschaft in Deutschland.",
     items: [
       {
         quote:
@@ -167,8 +163,6 @@ export const DE_CONTENT: LocaleContent = {
     ],
   },
   footer: {
-    summary:
-      "Installationsfreier Remote-MCP-Server (Streamable HTTP) für offene deutsche und europäische Datensätze.",
     endpointsHeading: "Endpunkte",
     resourcesHeading: "Ressourcen",
     healthLink: "Health-Check (/healthz)",
@@ -176,6 +170,5 @@ export const DE_CONTENT: LocaleContent = {
     githubLink: "GitHub-Dokumentation",
     statusResourceLabel: "Status-Ressource:",
     switchLocaleLink: "English version (/)",
-    runtimeLabel: "Stateless Cloudflare Workers Runtime",
   },
 };
