@@ -39,7 +39,7 @@ function makePassResult(baseUrl = "https://mcp.example.dev"): WorkerSmokeResult 
     healthz: {
       status: "ok",
       runtime: "cloudflare-workers",
-      defaultTools: 16,
+      defaultTools: 17,
       version: "0.1.0",
       attempts: 1,
     },
@@ -50,8 +50,8 @@ function makePassResult(baseUrl = "https://mcp.example.dev"): WorkerSmokeResult 
       attempts: 1,
     },
     toolsList: {
-      toolCount: 16,
-      toolNames: Array.from({ length: 16 }, (_, idx) => `tool_${idx + 1}`),
+      toolCount: 17,
+      toolNames: Array.from({ length: 17 }, (_, idx) => `tool_${idx + 1}`),
       attempts: 1,
     },
   };

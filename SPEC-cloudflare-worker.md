@@ -16,12 +16,12 @@ Host `opende-mcp` on **Cloudflare Workers** as a zero-install, publicly accessib
   - `OPTIONS /mcp`: Returns `204 No Content` with CORS preflight headers.
   - `POST /mcp` (plus stateless `GET` / `DELETE` handling per MCP Streamable HTTP spec, returning proper JSON-RPC responses or `405 Method Not Allowed` for unsupported stateful streams).
   - Supports pack filtering via `?packs=geo,weather` query parameter or `X-Mcp-Packs: geo,weather` header (defaults to `all`).
-- **`GET /healthz`:** Returns HTTP `200` JSON: `{ status: "ok", runtime: "cloudflare-workers", version: "<pkg.version>", defaultTools: 16 }`.
+- **`GET /healthz`:** Returns HTTP `200` JSON: `{ status: "ok", runtime: "cloudflare-workers", version: "<pkg.version>", defaultTools: 17 }`.
 - **`GET /`:** Returns a lightweight JSON discovery document (`name`, `version`, `mcpEndpoint: "/mcp"`, `healthEndpoint: "/healthz"`, `docsUrl`) so visiting the Worker URL in a browser clearly explains how to connect.
 
 ## Keyed Tools Policy (Off by Default; User Keys via Request Headers)
 - **Zero Server-Side Keys:** No `TANKERKOENIG_API_KEY`, `BUNDESTAG_DIP_API_KEY`, or `LOBBYREGISTER_API_KEY` secrets or vars are configured on the hosted Cloudflare Worker.
-- **Default Unauthenticated Behavior:** Requests without API key headers expose strictly the **16 zero-key tools**. The `de://status` resource lists all 3 keyed tools under `availableWithKey` with `{ tool, headerName, envVar, docsUrl }` (never any secret values).
+- **Default Unauthenticated Behavior:** Requests without API key headers expose strictly the **17 zero-key tools**. The `de://status` resource lists all 3 keyed tools under `availableWithKey` with `{ tool, headerName, envVar, docsUrl }` (never any secret values).
 - **Caller-Supplied HTTP Headers (case-insensitive):**
   - `X-Tankerkoenig-Api-Key` → unlocks `de_fuel_prices` for that request only
   - `X-Bundestag-Dip-Api-Key` → unlocks `de_bundestag_bills` for that request only
@@ -43,13 +43,13 @@ Host `opende-mcp` on **Cloudflare Workers** as a zero-install, publicly accessib
 
 ## CI/CD & Automated Deployment
 - **`.github/workflows/ci.yml`:** Runs on every PR and push to `main`: `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test:coverage` (>= 85%), `npm run build`, and `npx wrangler deploy --dry-run`.
-- **`.github/workflows/deploy-cloudflare.yml`:** Deploys to Cloudflare Workers on push to `main` (and `workflow_dispatch`) via `cloudflare/wrangler-action@v4` authenticated by `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub repository secrets (with no keyed-pack secrets configured on Cloudflare). Runs an automated post-deploy smoke test against the live Worker URL verifying `GET /healthz` returns HTTP `200` and an unauthenticated `POST /mcp` (`tools/list`) returns the 16 zero-key tools.
+- **`.github/workflows/deploy-cloudflare.yml`:** Deploys to Cloudflare Workers on push to `main` (and `workflow_dispatch`) via `cloudflare/wrangler-action@v4` authenticated by `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub repository secrets (with no keyed-pack secrets configured on Cloudflare). Runs an automated post-deploy smoke test against the live Worker URL verifying `GET /healthz` returns HTTP `200` and an unauthenticated `POST /mcp` (`tools/list`) returns the 17 zero-key tools.
 
 ## Testing & Success Criteria
 - Integration tests (`tests/integration/worker.test.ts`):
-  - Default `POST /mcp` (`tools/list`) without key headers returns exactly **16** zero-key tools, and `de://status` reports all 3 keyed tools in `availableWithKey` with `headerName`, `envVar`, and `docsUrl`.
-  - `POST /mcp` with `X-Tankerkoenig-Api-Key: user-key-1` returns **17** tools including `de_fuel_prices` without exposing `"user-key-1"` in `de://status` or error messages.
-  - Cross-user isolation: a subsequent/concurrent request without the header still sees only **16** tools, and a request with a different/invalid key cannot read cached `de_fuel_prices` data fetched under `user-key-1`.
+  - Default `POST /mcp` (`tools/list`) without key headers returns exactly **17** zero-key tools, and `de://status` reports all 3 keyed tools in `availableWithKey` with `headerName`, `envVar`, and `docsUrl`.
+  - `POST /mcp` with `X-Tankerkoenig-Api-Key: user-key-1` returns **18** tools including `de_fuel_prices` without exposing `"user-key-1"` in `de://status` or error messages.
+  - Cross-user isolation: a subsequent/concurrent request without the header still sees only **17** tools, and a request with a different/invalid key cannot read cached `de_fuel_prices` data fetched under `user-key-1`.
   - `?packs=geo,mobility` (and `X-Mcp-Packs: geo,mobility`) registers only the **6** tools from `geo` and `mobility`.
   - `OPTIONS /mcp` returns CORS headers (`204`), oversized bodies (> 64 KB) return `413`, excessive requests from one `CF-Connecting-IP` return `429` with `Retry-After`, and `GET /healthz` returns `200`.
 - `npx wrangler deploy --dry-run` bundles `src/worker.ts` cleanly with zero Node-polyfill errors.

@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.rotimi-babalola/opende-mcp",
   "title": "OpenDE MCP",
-  "description": "Open German & EU public APIs for AI assistants: 16 zero-key tools plus 3 optional keyed tools.",
+  "description": "Open German & EU public APIs for AI assistants: 17 zero-key tools plus 3 optional keyed tools.",
   "websiteUrl": "https://opende.dev",
   "repository": {
     "url": "https://github.com/rotimi-babalola/opende-mcp",

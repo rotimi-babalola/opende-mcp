@@ -197,7 +197,7 @@ describe("CLI runner (runCli)", () => {
       expect(await healthz.json()).toEqual({
         status: "ok",
         version: DEFAULT_VERSION,
-        tools: 16,
+        tools: 17,
       });
 
       harness.signalTarget.emit("SIGINT");

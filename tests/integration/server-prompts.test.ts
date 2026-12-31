@@ -36,7 +36,7 @@ describe("MCP built-in prompts protocol integration (InMemoryTransport)", () => 
       "de_parliament_brief",
       "de_pre_trip_check",
     ]);
-    expect(assembled.summary.registeredTools).toHaveLength(16);
+    expect(assembled.summary.registeredTools).toHaveLength(17);
 
     const { client, close } = await connectPromptTestClient(cliConfig());
     try {

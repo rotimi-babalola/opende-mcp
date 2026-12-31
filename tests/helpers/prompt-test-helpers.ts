@@ -14,6 +14,7 @@ export const WEATHER_CORE_TOOLS: readonly string[] = [
   "de_air_quality",
   "de_food_recalls",
   "de_travel_advisory",
+  "de_pollen_uv",
 ];
 
 export const FUEL_AVAILABILITY: KeyedToolAvailability = {

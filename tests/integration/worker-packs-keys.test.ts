@@ -55,7 +55,7 @@ describe("Cloudflare Worker per-request packs, API keys, and cross-user isolatio
 
         const healthz = await worker.fetch(new Request(WORKER_HEALTHZ_URL));
         expect(healthz.status).toBe(200);
-        expect(await healthz.json()).toMatchObject({ status: "ok", defaultTools: 16 });
+        expect(await healthz.json()).toMatchObject({ status: "ok", defaultTools: 17 });
         expect(await listToolNames(worker)).toEqual([...EXPECTED_DEFAULT_TOOLS]);
       },
     );
@@ -96,7 +96,7 @@ describe("Cloudflare Worker per-request packs, API keys, and cross-user isolatio
         };
         expect(payload).toMatchObject({ jsonrpc: "2.0", id: null, error: { code: -32602 } });
         expect(payload.error.message).toMatch(/pack/i);
-        expect(await listToolNames(worker)).toHaveLength(16);
+        expect(await listToolNames(worker)).toHaveLength(17);
       },
     );
 
@@ -148,7 +148,7 @@ describe("Cloudflare Worker per-request packs, API keys, and cross-user isolatio
         "lobby-worker-key-3",
       ],
     ])(
-      "unlocks strictly %s (%s) -> %s (17 tools) and updates de://status availableWithKey without leaking the key",
+      "unlocks strictly %s (%s) -> %s (18 tools) and updates de://status availableWithKey without leaking the key",
       async (_canonicalHeader, variedCaseHeader, expectedTool, remainingLocked, secret) => {
         const worker = createWorkerHandler({ edgeCache: null });
 
@@ -156,14 +156,14 @@ describe("Cloudflare Worker per-request packs, API keys, and cross-user isolatio
           worker,
           async (client) => {
             const toolNames = (await client.listTools()).tools.map((tool) => tool.name);
-            expect(toolNames).toHaveLength(17);
+            expect(toolNames).toHaveLength(18);
             expect(toolNames).toContain(expectedTool);
             for (const locked of remainingLocked) {
               expect(toolNames).not.toContain(locked);
             }
 
             const { rawText, payload } = await readStatusResource(client);
-            expect(payload.toolCount).toBe(17);
+            expect(payload.toolCount).toBe(18);
             expect(payload.activePacks).toContain("keyed");
             expect(payload.skippedPacks).toEqual([]);
             expect(payload.availableWithKey.map((item) => item.tool)).toEqual(remainingLocked);
@@ -174,7 +174,7 @@ describe("Cloudflare Worker per-request packs, API keys, and cross-user isolatio
       },
     );
 
-    it("unlocks all 19 tools with an empty availableWithKey array when all three X-*-Api-Key headers are provided", async () => {
+    it("unlocks all 20 tools with an empty availableWithKey array when all three X-*-Api-Key headers are provided", async () => {
       const worker = createWorkerHandler({ edgeCache: null });
       const secrets = {
         tk: "tk-all-three-secret-1",
@@ -192,7 +192,7 @@ describe("Cloudflare Worker per-request packs, API keys, and cross-user isolatio
             "de_lobbyregister",
           ]);
           const { rawText, payload } = await readStatusResource(client);
-          expect(payload.toolCount).toBe(19);
+          expect(payload.toolCount).toBe(20);
           expect(payload.activePacks).toEqual([
             "geo",
             "weather",
@@ -355,7 +355,7 @@ describe("Cloudflare Worker per-request packs, API keys, and cross-user isolatio
       expect(logged).not.toContain(secret);
     });
 
-    it("keeps concurrent and subsequent unauthenticated callers at strictly 16 tools while other callers send X-*-Api-Key headers", async () => {
+    it("keeps concurrent and subsequent unauthenticated callers at strictly 17 tools while other callers send X-*-Api-Key headers", async () => {
       const worker = createWorkerHandler({ edgeCache: null });
       const [authedNames, unauthedNames] = await Promise.all([
         listToolNames(worker, {
@@ -368,7 +368,7 @@ describe("Cloudflare Worker per-request packs, API keys, and cross-user isolatio
         listToolNames(worker),
       ]);
 
-      expect(authedNames).toHaveLength(19);
+      expect(authedNames).toHaveLength(20);
       expect(unauthedNames).toEqual([...EXPECTED_DEFAULT_TOOLS]);
       expect(await listToolNames(worker)).toEqual([...EXPECTED_DEFAULT_TOOLS]);
     });
@@ -428,7 +428,7 @@ describe("Cloudflare Worker per-request packs, API keys, and cross-user isolatio
       expect(gammaResult.isError).toBeUndefined();
       expect(parseToolPayload<{ cached: boolean }>(gammaResult).cached).toBe(false);
 
-      // Subsequent unauthenticated caller still sees strictly 16 tools
+      // Subsequent unauthenticated caller still sees strictly 17 tools
       expect(await listToolNames(worker)).toEqual([...EXPECTED_DEFAULT_TOOLS]);
 
       expect(upstreamFetch).toHaveBeenCalledTimes(3);

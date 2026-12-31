@@ -1,0 +1,29 @@
+{
+  "last_update": "2026-12-31T07:30:00",
+  "sender": "Deutscher Wetterdienst - Medizin-Meteorologie",
+  "forecast_day": "2026-12-31",
+  "name": "UV-Gefahrenindex",
+  "content": [
+    {
+      "city": "Berlin",
+      "forecast": { "today": 8, "tomorrow": 3, "dayafter_to": 6 }
+    },
+    {
+      "city": "Hamburg",
+      "forecast": { "today": 11, "tomorrow": 0, "dayafter_to": 2 }
+    },
+    {
+      "city": "Köln",
+      "forecast": { "today": 1, "tomorrow": 6, "dayafter_to": 9 }
+    },
+    {
+      "city": "München",
+      "forecast": { "today": 0, "tomorrow": 11, "dayafter_to": 4 }
+    },
+    {
+      "city": "Weimar",
+      "forecast": { "today": 6, "tomorrow": 8, "dayafter_to": 0 }
+    }
+  ],
+  "next_update": "2027-01-01T07:30:00"
+}

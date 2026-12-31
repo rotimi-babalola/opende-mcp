@@ -115,7 +115,7 @@ async function main() {
     subtitle: "Zero-install remote MCP server for German & EU public APIs.",
     endpointLabel: "Live MCP endpoint",
     cardTitle: "Default data packs",
-    cardTag: "16 zero-key tools · No API key",
+    cardTag: "17 zero-key tools · No API key",
     footerNote: "Stateless Cloudflare Workers · Free & open source",
     packs: [
       { name: "geo", summary: "OpenPLZ, Photon, holidays" },
@@ -133,7 +133,7 @@ async function main() {
     subtitle: "Installationsfreier Remote-MCP-Server für DE- & EU-APIs.",
     endpointLabel: "Live-MCP-Endpunkt",
     cardTitle: "Standard-Datenpakete",
-    cardTag: "16 Tools ohne API-Key · 5 Pakete",
+    cardTag: "17 Tools ohne API-Key · 5 Pakete",
     footerNote: "Stateless Cloudflare Workers · Frei & Open Source",
     packs: [
       { name: "geo", summary: "OpenPLZ, Photon, Feiertage" },

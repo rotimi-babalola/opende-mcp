@@ -68,7 +68,7 @@ afterEach(() => {
 });
 
 describe("weatherSafetyPack assembly & registration", () => {
-  it("registers all 6 zero-key weather tools with read-only MCP annotations", async () => {
+  it("registers all 7 zero-key weather tools with read-only MCP annotations", async () => {
     const harness = await createWeatherPackHarness();
     try {
       expect(weatherSafetyPack.id).toBe("weather");
@@ -80,6 +80,7 @@ describe("weatherSafetyPack assembly & registration", () => {
         "de_air_quality",
         "de_food_recalls",
         "de_travel_advisory",
+        "de_pollen_uv",
       ]);
 
       const { tools } = await harness.client.listTools();
@@ -90,6 +91,7 @@ describe("weatherSafetyPack assembly & registration", () => {
         "de_air_quality",
         "de_food_recalls",
         "de_travel_advisory",
+        "de_pollen_uv",
       ]);
       for (const tool of tools) {
         expect(tool.annotations).toEqual(READ_ONLY_TOOL_ANNOTATIONS);
@@ -99,7 +101,7 @@ describe("weatherSafetyPack assembly & registration", () => {
     }
   });
 
-  it("skips all 6 weather tools cleanly when weather is disabled in enabledPacks", async () => {
+  it("skips all 7 weather tools cleanly when weather is disabled in enabledPacks", async () => {
     const geoStubPack: ToolPack = {
       id: "geo",
       description: "Stub geo pack for pack-gating test",

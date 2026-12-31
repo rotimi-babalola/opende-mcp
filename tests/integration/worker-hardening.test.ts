@@ -111,7 +111,7 @@ describe("Cloudflare Worker /mcp edge hardening", () => {
       expectCorsHeaders(response.headers);
       const body = (await response.json()) as { id: number; result?: { tools: unknown[] } };
       expect(body.id).toBe(1);
-      expect(body.result?.tools).toHaveLength(16);
+      expect(body.result?.tools).toHaveLength(17);
     });
 
     it("rejects a 65,537-byte malformed UTF-8 JSON payload as 413 (not 400 -32700) before JSON parsing", async () => {

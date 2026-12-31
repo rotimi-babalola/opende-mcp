@@ -139,13 +139,13 @@ describe("local stateless Streamable HTTP transport", () => {
     }
   });
 
-  it("binds on ephemeral port 0, serves GET /healthz with default 16 tools, and closes cleanly", async () => {
+  it("binds on ephemeral port 0, serves GET /healthz with default 17 tools, and closes cleanly", async () => {
     const started = await launchServer();
 
     expect(started.host).toBe("127.0.0.1");
     expect(started.port).toBeGreaterThan(0);
     expect(started.url).toBe(`http://127.0.0.1:${started.port}`);
-    expect(started.baseToolCount).toBe(16);
+    expect(started.baseToolCount).toBe(17);
 
     const response = await realFetch(`${started.url}/healthz`);
     expect(response.status).toBe(200);
@@ -153,7 +153,7 @@ describe("local stateless Streamable HTTP transport", () => {
     expect(await response.json()).toEqual({
       status: "ok",
       version: DEFAULT_VERSION,
-      tools: 16,
+      tools: 17,
     });
 
     // Idempotent close should succeed cleanly even with keep-alive connections
@@ -181,7 +181,7 @@ describe("local stateless Streamable HTTP transport", () => {
       baseEnv: { TANKERKOENIG_API_KEY: baseSecret },
     });
 
-    expect(keyed.baseToolCount).toBe(17);
+    expect(keyed.baseToolCount).toBe(18);
 
     const keyedResponse = await realFetch(`${keyed.url}/healthz`);
     expect(keyedResponse.status).toBe(200);
@@ -190,7 +190,7 @@ describe("local stateless Streamable HTTP transport", () => {
     expect(JSON.parse(keyedText)).toEqual({
       status: "ok",
       version: DEFAULT_VERSION,
-      tools: 17,
+      tools: 18,
     });
   });
 
@@ -407,7 +407,7 @@ describe("local stateless Streamable HTTP transport", () => {
       });
 
       const { tools } = await conn.client.listTools();
-      expect(tools).toHaveLength(16);
+      expect(tools).toHaveLength(17);
 
       const { resources } = await conn.client.listResources();
       expect(resources.map((resource) => resource.uri)).toContain(STATUS_RESOURCE_URI);
@@ -415,7 +415,7 @@ describe("local stateless Streamable HTTP transport", () => {
       const { payload } = await readStatusResource(conn.client);
       expect(payload.name).toBe(SERVER_NAME);
       expect(payload.version).toBe(DEFAULT_VERSION);
-      expect(payload.toolCount).toBe(16);
+      expect(payload.toolCount).toBe(17);
       expect(payload.activePacks).toEqual(["geo", "weather", "mobility", "business", "civic"]);
       expect(payload.skippedPacks).toEqual(["keyed"]);
       expect(payload.availableWithKey).toHaveLength(3);
@@ -524,9 +524,9 @@ describe("local stateless Streamable HTTP transport", () => {
           readStatusResource(authedClient.client),
         ]);
 
-        expect(authedTools.tools).toHaveLength(17);
+        expect(authedTools.tools).toHaveLength(18);
         expect(authedTools.tools.map((tool) => tool.name)).toContain(expectedTool);
-        expect(authedStatus.payload.toolCount).toBe(17);
+        expect(authedStatus.payload.toolCount).toBe(18);
         expect(authedStatus.payload.activePacks).toContain("keyed");
         expect(authedStatus.payload.availableWithKey.map((item) => item.tool)).not.toContain(
           expectedTool,
@@ -534,7 +534,7 @@ describe("local stateless Streamable HTTP transport", () => {
         expect(authedStatus.payload.availableWithKey).toHaveLength(2);
         expect(authedStatus.rawText).not.toContain(secret);
 
-        expect(unauthedTools.tools).toHaveLength(16);
+        expect(unauthedTools.tools).toHaveLength(17);
         expect(unauthedTools.tools.map((tool) => tool.name)).not.toContain(expectedTool);
       } finally {
         await Promise.all([authedClient.close(), unauthedClient.close()]);
@@ -605,11 +605,11 @@ describe("local stateless Streamable HTTP transport", () => {
       await betaClient.close();
     }
 
-    // Follow-up unauthenticated caller still sees strictly 16 tools
+    // Follow-up unauthenticated caller still sees strictly 17 tools
     const unauthedFollowUp = await connectHttpClient(`${started.url}/mcp`);
     try {
       const { tools } = await unauthedFollowUp.client.listTools();
-      expect(tools).toHaveLength(16);
+      expect(tools).toHaveLength(17);
       expect(tools.map((tool) => tool.name)).not.toContain("de_fuel_prices");
     } finally {
       await unauthedFollowUp.close();
@@ -650,13 +650,13 @@ describe("local stateless Streamable HTTP transport", () => {
       expect(await healthz.json()).toEqual({
         status: "ok",
         version: DEFAULT_VERSION,
-        tools: 16,
+        tools: 17,
       });
 
       const defaultClient = await connectHttpClient(`${started.url}/mcp`);
       try {
         const { tools } = await defaultClient.client.listTools();
-        expect(tools).toHaveLength(16);
+        expect(tools).toHaveLength(17);
       } finally {
         await defaultClient.close();
       }

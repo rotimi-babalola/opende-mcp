@@ -28,7 +28,7 @@ function okHealthzResponse(): Response {
     status: "ok",
     runtime: "cloudflare-workers",
     version: "0.1.0",
-    defaultTools: 16,
+    defaultTools: 17,
   });
 }
 
@@ -83,7 +83,7 @@ describe("verifyWorkerSmoke (live Cloudflare Worker smoke verifier)", () => {
       expect(result.healthz).toMatchObject({
         status: "ok",
         runtime: "cloudflare-workers",
-        defaultTools: 16,
+        defaultTools: 17,
         attempts: 1,
       });
       expect(result.initialize).toMatchObject({
@@ -91,7 +91,7 @@ describe("verifyWorkerSmoke (live Cloudflare Worker smoke verifier)", () => {
         attempts: 1,
       });
       expect(result.toolsList).toEqual({
-        toolCount: 16,
+        toolCount: 17,
         toolNames: [...EXPECTED_DEFAULT_TOOLS],
         attempts: 1,
       });
@@ -124,7 +124,7 @@ describe("verifyWorkerSmoke (live Cloudflare Worker smoke verifier)", () => {
       });
 
       expect(result.baseUrl).toBe("http://127.0.0.1:8787");
-      expect(result.toolsList.toolCount).toBe(16);
+      expect(result.toolsList.toolCount).toBe(17);
     });
   });
 
@@ -320,18 +320,18 @@ describe("verifyWorkerSmoke (live Cloudflare Worker smoke verifier)", () => {
     it.each([
       {
         label: "wrong status",
-        body: { status: "degraded", runtime: "cloudflare-workers", defaultTools: 16 },
+        body: { status: "degraded", runtime: "cloudflare-workers", defaultTools: 17 },
         expectedFragment: 'status === "ok"',
       },
       {
         label: "wrong runtime",
-        body: { status: "ok", runtime: "node", defaultTools: 16 },
+        body: { status: "ok", runtime: "node", defaultTools: 17 },
         expectedFragment: 'runtime === "cloudflare-workers"',
       },
       {
         label: "wrong defaultTools",
         body: { status: "ok", runtime: "cloudflare-workers", defaultTools: 15 },
-        expectedFragment: "defaultTools === 16",
+        expectedFragment: "defaultTools === 17",
       },
     ])("fails immediately on /healthz $label", async ({ body, expectedFragment }) => {
       const fetchMock = vi.fn<SmokeFetch>().mockResolvedValue(jsonResponse(body));
@@ -528,7 +528,7 @@ describe("verifyWorkerSmoke (live Cloudflare Worker smoke verifier)", () => {
       expect(fetchMock).toHaveBeenCalledTimes(3);
     });
 
-    it("fails immediately when tools/list returns fewer than 16 tools", async () => {
+    it("fails immediately when tools/list returns fewer than 17 tools", async () => {
       const fetchMock = vi
         .fn<SmokeFetch>()
         .mockResolvedValueOnce(okHealthzResponse())
@@ -541,12 +541,12 @@ describe("verifyWorkerSmoke (live Cloudflare Worker smoke verifier)", () => {
 
       expect(err.check).toBe("tools/list");
       expect(err.httpStatus).toBe(200);
-      expect(err.reason).toContain("strictly 16");
+      expect(err.reason).toContain("strictly 17");
       expect(err.reason).toContain("15");
       expect(fetchMock).toHaveBeenCalledTimes(3);
     });
 
-    it("fails immediately when tools/list returns more than 16 tools", async () => {
+    it("fails immediately when tools/list returns more than 17 tools", async () => {
       const fetchMock = vi
         .fn<SmokeFetch>()
         .mockResolvedValueOnce(okHealthzResponse())
@@ -558,8 +558,8 @@ describe("verifyWorkerSmoke (live Cloudflare Worker smoke verifier)", () => {
       );
 
       expect(err.check).toBe("tools/list");
-      expect(err.reason).toContain("strictly 16");
-      expect(err.reason).toContain("17");
+      expect(err.reason).toContain("strictly 17");
+      expect(err.reason).toContain("18");
       expect(fetchMock).toHaveBeenCalledTimes(3);
     });
 
@@ -579,14 +579,14 @@ describe("verifyWorkerSmoke (live Cloudflare Worker smoke verifier)", () => {
       expect(fetchMock).toHaveBeenCalledTimes(3);
     });
 
-    it("fails immediately when tools/list contains duplicate tool names even if total count is 16", async () => {
+    it("fails immediately when tools/list contains duplicate tool names even if total count is 17", async () => {
       const duplicatedTool = EXPECTED_DEFAULT_TOOLS[0]!;
-      const duplicated16 = [...EXPECTED_DEFAULT_TOOLS.slice(0, 15), duplicatedTool];
+      const duplicated17 = [...EXPECTED_DEFAULT_TOOLS.slice(0, 16), duplicatedTool];
       const fetchMock = vi
         .fn<SmokeFetch>()
         .mockResolvedValueOnce(okHealthzResponse())
         .mockResolvedValueOnce(okInitializeResponse())
-        .mockResolvedValueOnce(okToolsListResponse(duplicated16));
+        .mockResolvedValueOnce(okToolsListResponse(duplicated17));
 
       const err = await expectSmokeError(
         verifyWorkerSmoke(WORKER_ORIGIN, { fetch: fetchMock, maxAttempts: 3 }),
@@ -617,14 +617,14 @@ describe("verifyWorkerSmoke (live Cloudflare Worker smoke verifier)", () => {
     });
 
     it.each(FORBIDDEN_KEYED_TOOLS)(
-      "fails immediately when keyed tool %s leaks into unauthenticated tools/list (even when total length is 16)",
+      "fails immediately when keyed tool %s leaks into unauthenticated tools/list (even when total length is 17)",
       async (keyedTool) => {
-        const leaked16 = [...EXPECTED_DEFAULT_TOOLS.slice(0, 15), keyedTool];
+        const leaked17 = [...EXPECTED_DEFAULT_TOOLS.slice(0, 16), keyedTool];
         const fetchMock = vi
           .fn<SmokeFetch>()
           .mockResolvedValueOnce(okHealthzResponse())
           .mockResolvedValueOnce(okInitializeResponse())
-          .mockResolvedValueOnce(okToolsListResponse(leaked16));
+          .mockResolvedValueOnce(okToolsListResponse(leaked17));
 
         const err = await expectSmokeError(
           verifyWorkerSmoke(WORKER_ORIGIN, { fetch: fetchMock, maxAttempts: 3 }),
@@ -813,7 +813,7 @@ describe("verifyWorkerSmoke (live Cloudflare Worker smoke verifier)", () => {
       expect(summary).toContain(`PASS Worker live smoke checks succeeded for ${WORKER_ORIGIN}`);
       expect(summary).toContain("GET /healthz");
       expect(summary).toContain("POST /mcp initialize");
-      expect(summary).toContain("16 zero-key tools verified, 0 keyed tools exposed");
+      expect(summary).toContain("17 zero-key tools verified, 0 keyed tools exposed");
     });
   });
 });

@@ -28,7 +28,7 @@ Assemble the shared, runtime-agnostic `createMcpServer()` (`src/server.ts`) reus
 
 ## MCP Server Capabilities
 - **Shared Server Factory (`src/server.ts`):** `createMcpServer(config)` MUST remain 100% Web-Standard / runtime-agnostic (zero `node:*` imports) so both `src/cli.ts` and Cloudflare Workers `src/worker.ts` share the exact same tool & resource registration logic.
-- **Tools:** Registers all active tools from enabled packs (16 zero-key tools by default + up to 3 keyed tools when env vars or per-request `X-*-Api-Key` headers are provided).
+- **Tools:** Registers all active tools from enabled packs (17 zero-key tools by default + up to 3 keyed tools when env vars or per-request `X-*-Api-Key` headers are provided).
 - **Resources:**
   - `de://status` (`application/json`): Reports server version, active packs, registered tool names, cache stats, and unconfigured optional keyed packs (`headerName`, `envVar`, and official docs URL — never secret values).
 - **Transports (`src/cli.ts`):**
@@ -47,9 +47,9 @@ Must include ready-to-paste config snippets with **Zero-Install Hosted Cloud URL
 
 ## Testing & Success Criteria
 - Integration tests (`tests/integration/mcp-server.test.ts`) using `@modelcontextprotocol/sdk`'s `InMemoryTransport`:
-  - Default zero-key server registers exactly 16 tools and responds cleanly to `tools/list` and `resources/read` (`de://status`).
+  - Default zero-key server registers exactly 17 tools and responds cleanly to `tools/list` and `resources/read` (`de://status`).
   - `--packs geo,mobility` registers only the 6 tools from `geo` and `mobility`.
-  - Setting `TANKERKOENIG_API_KEY=test-key` registers 17 tools including `de_fuel_prices`.
+  - Setting `TANKERKOENIG_API_KEY=test-key` registers 18 tools including `de_fuel_prices`.
   - Calling a tool end-to-end (e.g., `de_public_holidays` with mocked fetch) returns valid `CallToolResult` JSON with `source` and `cached` metadata.
 - HTTP transport smoke test starts server on an ephemeral port (`port: 0`), verifies `GET /healthz` returns HTTP 200, and closes cleanly.
 - `npm run build` produces executable `dist/cli.js` with shebang (`#!/usr/bin/env node`), and `node dist/cli.js --help` exits 0 without errors.
