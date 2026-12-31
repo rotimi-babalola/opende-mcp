@@ -299,8 +299,8 @@ describe("Cloudflare Worker stateless POST /mcp resource parity and isolation", 
         expect(session.autobahnen.rawText).toBe(baseline.autobahnen.rawText);
       }
 
-      expect(authed.status.payload.toolCount).toBe(19);
-      expect(unauthed.status.payload.toolCount).toBe(16);
+      expect(authed.status.payload.toolCount).toBe(20);
+      expect(unauthed.status.payload.toolCount).toBe(17);
 
       // Sequential unauthenticated follow-up caller stays strictly zero-key
       await withWorkerClient(worker, async (client) => {
@@ -363,7 +363,7 @@ describe("Cloudflare Worker stateless POST /mcp resource parity and isolation", 
           ]);
           expect(states.payload.count).toBe(16);
           expect(autobahnen.payload.count).toBe(autobahnen.payload.autobahnen.length);
-          expect(status.payload.toolCount).toBe(16);
+          expect(status.payload.toolCount).toBe(17);
 
           const combined = `${states.rawText}\n${autobahnen.rawText}\n${status.rawText}`;
           expect(combined).not.toContain("env-secret-");

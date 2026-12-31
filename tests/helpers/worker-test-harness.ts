@@ -18,6 +18,7 @@ export const EXPECTED_DEFAULT_TOOLS = [
   "de_air_quality",
   "de_food_recalls",
   "de_travel_advisory",
+  "de_pollen_uv",
   "de_autobahn_status",
   "de_electricity_grid",
   "eu_exchange_rates",

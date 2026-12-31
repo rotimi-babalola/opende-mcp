@@ -245,7 +245,7 @@ describe("built CLI & package script boundary", () => {
         expect(await healthz.json()).toEqual({
           status: "ok",
           version: DEFAULT_VERSION,
-          tools: 16,
+          tools: 17,
         });
 
         const exitPromise = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>(
@@ -363,7 +363,7 @@ describe("built CLI & package script boundary", () => {
     },
   );
 
-  it("completes a live StdioClientTransport handshake listing 16 default tools and reading de://status without stderr noise", async () => {
+  it("completes a live StdioClientTransport handshake listing 17 default tools and reading de://status without stderr noise", async () => {
     const conn = await connectStdioClient();
     try {
       expect(conn.client.getServerVersion()).toEqual({
@@ -372,12 +372,12 @@ describe("built CLI & package script boundary", () => {
       });
 
       const { tools } = await conn.client.listTools();
-      expect(tools).toHaveLength(16);
+      expect(tools).toHaveLength(17);
 
       const { payload } = await readStatusResource(conn.client);
       expect(payload.name).toBe(SERVER_NAME);
       expect(payload.version).toBe(DEFAULT_VERSION);
-      expect(payload.toolCount).toBe(16);
+      expect(payload.toolCount).toBe(17);
       expect(payload.activePacks).toEqual(["geo", "weather", "mobility", "business", "civic"]);
       expect(payload.skippedPacks).toEqual(["keyed"]);
       expect(payload.availableWithKey).toHaveLength(3);
@@ -409,16 +409,16 @@ describe("built CLI & package script boundary", () => {
     }
   });
 
-  it("unlocks de_fuel_prices (17 tools) over StdioClientTransport with TANKERKOENIG_API_KEY without leaking the key in de://status", async () => {
+  it("unlocks de_fuel_prices (18 tools) over StdioClientTransport with TANKERKOENIG_API_KEY without leaking the key in de://status", async () => {
     const secret = "tk-live-stdio-secret-999";
     const conn = await connectStdioClient({ env: { TANKERKOENIG_API_KEY: secret } });
     try {
       const { tools } = await conn.client.listTools();
-      expect(tools).toHaveLength(17);
+      expect(tools).toHaveLength(18);
       expect(tools.map((tool) => tool.name)).toContain("de_fuel_prices");
 
       const { rawText, payload } = await readStatusResource(conn.client);
-      expect(payload.toolCount).toBe(17);
+      expect(payload.toolCount).toBe(18);
       expect(payload.activePacks).toContain("keyed");
       expect(payload.availableWithKey.map((item) => item.tool)).toEqual([
         "de_bundestag_bills",

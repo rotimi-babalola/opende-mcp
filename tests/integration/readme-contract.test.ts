@@ -217,7 +217,7 @@ describe("README documentation contract", () => {
       const readme = readReadme();
       const top = readme.slice(0, 4_500);
       expect(readme).not.toMatch(/actively being built|Project status & specs/i);
-      expect(top).toContain("16 zero-key");
+      expect(top).toContain("17 zero-key");
       expect(top).toContain("{ source, retrievedAt, cached }");
       for (const re of [
         /Who It['’]s For/i,
@@ -326,14 +326,14 @@ describe("README documentation contract", () => {
       );
       const byCli = snippets.find((s) => s.mode === "local-cli" && s.cliArgs.includes("--packs"));
       expect(byQuery?.config.enabledPacks.size).toBeLessThan(ALL_PACK_NAMES.length);
-      expect(byQuery?.summary.registeredTools.length).toBeLessThan(16);
+      expect(byQuery?.summary.registeredTools.length).toBeLessThan(17);
       expect(byHeader?.config.enabledPacks.size).toBeLessThan(ALL_PACK_NAMES.length);
-      expect(byHeader?.summary.registeredTools.length).toBeLessThan(16);
+      expect(byHeader?.summary.registeredTools.length).toBeLessThan(17);
       expect(byCli?.config.enabledPacks.has("keyed")).toBe(false);
-      expect(byCli?.summary.registeredTools).toHaveLength(16);
+      expect(byCli?.summary.registeredTools).toHaveLength(17);
     });
 
-    it("covers Antigravity, Claude Desktop, Cursor, VS Code, Windsurf, OpenCode, and unlocks all 19 tools via keyed snippets", () => {
+    it("covers Antigravity, Claude Desktop, Cursor, VS Code, Windsurf, OpenCode, and unlocks all 20 tools via keyed snippets", () => {
       const readme = readReadme();
       const snippets = evaluateSetupSnippets(readme);
 
@@ -347,7 +347,7 @@ describe("README documentation contract", () => {
           (s) =>
             "mcp" in s.doc && s.mode === "remote" && "type" in s.entry && s.entry.type === "remote",
         )?.summary.registeredTools,
-      ).toHaveLength(16);
+      ).toHaveLength(17);
       expect(
         snippets.find(
           (s) =>
@@ -356,9 +356,9 @@ describe("README documentation contract", () => {
             "type" in s.entry &&
             s.entry.type === "local",
         )?.summary.registeredTools,
-      ).toHaveLength(16);
+      ).toHaveLength(17);
       expect(snippets.find((s) => s.mode === "mcp-remote")?.summary.registeredTools).toHaveLength(
-        16,
+        17,
       );
       expect(readme).toMatch(/native remote MCP connectors/i);
       expect(snippets.some((s) => "mcpServers" in s.doc && "url" in s.entry)).toBe(true);
@@ -375,19 +375,19 @@ describe("README documentation contract", () => {
       const localKeyed = snippets.find(
         (s) => s.mode === "local-cli" && Object.values(KEY_ENV_VARS).every((v) => s.env?.[v]),
       );
-      expect(remoteKeyed?.summary.registeredTools).toHaveLength(19);
+      expect(remoteKeyed?.summary.registeredTools).toHaveLength(20);
       expect(remoteKeyed?.summary.availableWithKey).toHaveLength(0);
-      expect(localKeyed?.summary.registeredTools).toHaveLength(19);
+      expect(localKeyed?.summary.registeredTools).toHaveLength(20);
       expect(localKeyed?.summary.availableWithKey).toHaveLength(0);
     });
   });
 
   describe("live server, config, CLI, and documentation synchronization", () => {
-    it("documents all 6 pack IDs and all 19 tool names exported by ALL_TOOL_PACKS", () => {
+    it("documents all 6 pack IDs and all 20 tool names exported by ALL_TOOL_PACKS", () => {
       const readme = readReadme();
       expect(ALL_TOOL_PACKS.map((p) => p.id)).toEqual([...ALL_PACK_NAMES]);
       const tools = ALL_TOOL_PACKS.flatMap((p) => p.tools.map((t) => t.name));
-      expect(tools).toHaveLength(19);
+      expect(tools).toHaveLength(20);
       for (const token of [...ALL_PACK_NAMES, ...tools]) expect(readme).toContain(`\`${token}\``);
     });
 
@@ -415,7 +415,7 @@ describe("README documentation contract", () => {
         for (const f of [...Object.keys(payload), ...Object.keys(payload.cache ?? {})])
           expect(statusSec).toContain(`\`${f}\``);
         expect(statusSec).not.toMatch(/evictions/i);
-        expect(payload.registeredTools).toHaveLength(16);
+        expect(payload.registeredTools).toHaveLength(17);
         expect(payload.availableWithKey).toHaveLength(3);
         expect(readme).toContain(`\`${PACKS_HEADER}\``);
         for (const item of payload.availableWithKey) {

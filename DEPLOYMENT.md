@@ -74,7 +74,7 @@ In your GitHub repository, open **Settings -> Secrets and variables -> Actions**
 
 **Never configure `TANKERKOENIG_API_KEY`, `BUNDESTAG_DIP_API_KEY`, or `LOBBYREGISTER_API_KEY` as Cloudflare Worker secrets/variables or GitHub Actions deployment secrets.**
 
-- The hosted Cloudflare Worker exposes strictly the **16 zero-key tools** by default.
+- The hosted Cloudflare Worker exposes strictly the **17 zero-key tools** by default.
 - Remote callers who want any of the 3 optional keyed tools (`de_fuel_prices`, `de_bundestag_bills`, `de_lobbyregister`) supply their own personal keys per request via HTTP headers:
   - `X-Tankerkoenig-Api-Key` -> `de_fuel_prices`
   - `X-Bundestag-Dip-Api-Key` -> `de_bundestag_bills`
@@ -147,9 +147,9 @@ Supported CLI options: `--url <url>`, `--max-attempts <n>` (default `4`), `--ret
 
 The verifier intentionally makes **zero** calls to upstream German/EU APIs so third-party outages do not break deployments. It checks:
 
-1. `GET /healthz` returns HTTP `200`, JSON, `status: "ok"`, `runtime: "cloudflare-workers"`, and `defaultTools: 16`.
+1. `GET /healthz` returns HTTP `200`, JSON, `status: "ok"`, `runtime: "cloudflare-workers"`, and `defaultTools: 17`.
 2. Unauthenticated `POST /mcp` (`initialize`) succeeds with `result.serverInfo.name === "opende-mcp"` and `result.capabilities.tools` defined.
-3. Unauthenticated `POST /mcp` (`tools/list`) returns strictly `16` unique tools and zero keyed tools (`de_fuel_prices`, `de_bundestag_bills`, `de_lobbyregister`).
+3. Unauthenticated `POST /mcp` (`tools/list`) returns strictly `17` unique tools and zero keyed tools (`de_fuel_prices`, `de_bundestag_bills`, `de_lobbyregister`).
 
 ### Manual `curl` Verification
 
@@ -170,7 +170,7 @@ Expected response (`200 OK`):
   "status": "ok",
   "runtime": "cloudflare-workers",
   "version": "0.1.0",
-  "defaultTools": 16
+  "defaultTools": 17
 }
 ```
 

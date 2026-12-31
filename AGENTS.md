@@ -4,14 +4,14 @@ Dual-runtime TypeScript MCP server wrapping open German & EU public APIs:
 1. **Cloudflare Workers (`src/worker.ts`)** — stateless remote Streamable HTTP MCP server (`/mcp`, `/healthz`), zero-install primary target.
 2. **Node.js 20+ CLI (`src/cli.ts`)** — `npx`-ready `opende-mcp` binary supporting `stdio` and local Streamable HTTP.
 
-Exposes **16 zero-key tools** across 5 default packs (`geo`, `weather`, `mobility`, `business`, `civic`) plus **3 opt-in keyed tools** (`keyed` pack, off by default unless unlocked via caller `X-*-Api-Key` HTTP headers or local env vars) and the `de://status` resource.
+Exposes **17 zero-key tools** across 5 default packs (`geo`, `weather`, `mobility`, `business`, `civic`) plus **3 opt-in keyed tools** (`keyed` pack, off by default unless unlocked via caller `X-*-Api-Key` HTTP headers or local env vars) and the `de://status` resource.
 
 ## Spec Pointers (Load Only What Your Task Touches)
 
 - **Module graph, build order, directory layout & canonical `ToolDefinition` snippet**: read [CAPABILITY-MAP.md](./CAPABILITY-MAP.md). Build order: `mcp-core` → `pack-*` (parallel) → `server-cli` → `cloud-worker`.
 - **HTTP client, TTL/edge cache, per-host rate limiter, response truncator, config & registry (`src/core/**`)**: read [SPEC-mcp-core.md](./SPEC-mcp-core.md).
 - **PLZ postcodes, Photon geocoding, public & school holidays (`src/packs/geo-calendar/**`, pack `geo`)**: read [SPEC-pack-geo-calendar.md](./SPEC-pack-geo-calendar.md).
-- **DWD/BrightSky weather, NINA warnings, river levels, UBA air quality, food recalls & Foreign Office travel (`src/packs/weather-safety/**`, pack `weather`)**: read [SPEC-pack-weather-safety.md](./SPEC-pack-weather-safety.md).
+- **DWD/BrightSky weather, DWD pollen & UV index, NINA warnings, river levels, UBA air quality, food recalls & Foreign Office travel (`src/packs/weather-safety/**`, pack `weather`)**: read [SPEC-pack-weather-safety.md](./SPEC-pack-weather-safety.md).
 - **Autobahn traffic & SMARD electricity grid (`src/packs/mobility-energy/**`, pack `mobility`)**: read [SPEC-pack-mobility-energy.md](./SPEC-pack-mobility-energy.md).
 - **ECB exchange rates, EU VIES VAT, Tagesschau news & Abgeordnetenwatch (`src/packs/business-civic/**`, packs `business` + `civic`)**: read [SPEC-pack-business-civic.md](./SPEC-pack-business-civic.md).
 - **Opt-in keyed tools — Tankerkönig, Bundestag DIP, Lobbyregister (`src/packs/keyed-optional/**`, pack `keyed`)**: read [SPEC-pack-keyed-optional.md](./SPEC-pack-keyed-optional.md).

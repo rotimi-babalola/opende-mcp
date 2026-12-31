@@ -1,5 +1,6 @@
 import type { ToolPack } from "../../core/registry.js";
 import { weatherTool } from "./brightsky.js";
+import { dwdPollenUvTool } from "./dwd-pollen-uv.js";
 import { officialWarningsTool } from "./nina.js";
 import { riverLevelsTool } from "./pegelonline.js";
 import { foodRecallsTool } from "./recalls.js";
@@ -18,6 +19,26 @@ export {
   type NormalizedWeatherStation,
   type WeatherAlertsError,
 } from "./brightsky.js";
+export {
+  DWD_POLLEN_FEED_URL,
+  DWD_POLLEN_UV_SOURCE,
+  DWD_POLLEN_UV_TTL_SECONDS,
+  DWD_UV_FEED_URL,
+  POLLEN_ALLERGENS,
+  POLLEN_SEVERITY_LABELS,
+  POLLEN_UV_TYPES,
+  dwdPollenUvTool,
+  type DwdPollenResponse,
+  type DwdUvResponse,
+  type NormalizedPollenAllergen,
+  type NormalizedPollenRegion,
+  type NormalizedUvCity,
+  type NormalizedUvForecast,
+  type PollenAllergen,
+  type PollenSeverityLabel,
+  type PollenUvType,
+  type UvIndexLevel,
+} from "./dwd-pollen-uv.js";
 export {
   decodeHtmlEntities,
   extractHtmlSections,
@@ -86,7 +107,7 @@ export {
 export const weatherSafetyPack: ToolPack = Object.freeze({
   id: "weather",
   description:
-    "German weather, civil protection warnings, river flood gauges, air quality, consumer recalls, and Foreign Office travel advisories (Bright Sky, NINA, PEGELONLINE, UBA, Lebensmittelwarnung, Auswärtiges Amt).",
+    "German weather, civil protection warnings, river flood gauges, air quality, consumer recalls, Foreign Office travel advisories, and DWD pollen/UV indices (Bright Sky, NINA, PEGELONLINE, UBA, Lebensmittelwarnung, Auswärtiges Amt, DWD).",
   tools: Object.freeze([
     weatherTool,
     officialWarningsTool,
@@ -94,5 +115,6 @@ export const weatherSafetyPack: ToolPack = Object.freeze({
     airQualityTool,
     foodRecallsTool,
     travelAdvisoryTool,
+    dwdPollenUvTool,
   ]),
 });

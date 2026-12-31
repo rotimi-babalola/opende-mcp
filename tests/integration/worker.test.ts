@@ -47,7 +47,7 @@ describe("Cloudflare Worker remote MCP server", () => {
         status: "ok",
         runtime: "cloudflare-workers",
         version: DEFAULT_VERSION,
-        defaultTools: 16,
+        defaultTools: 17,
       });
     });
 
@@ -61,7 +61,7 @@ describe("Cloudflare Worker remote MCP server", () => {
         status: "ok",
         runtime: "cloudflare-workers",
         version: "9.8.7",
-        defaultTools: 16,
+        defaultTools: 17,
       });
 
       await withWorkerClient(worker, async (client) => {
@@ -164,13 +164,13 @@ describe("Cloudflare Worker remote MCP server", () => {
         status: "ok",
         runtime: "cloudflare-workers",
         version: DEFAULT_VERSION,
-        defaultTools: 16,
+        defaultTools: 17,
       });
     });
   });
 
   describe("stateless zero-key MCP endpoint (/mcp)", () => {
-    it("exposes strictly the 16 zero-key tools and de://status availableWithKey metadata over Streamable HTTP", async () => {
+    it("exposes strictly the 17 zero-key tools and de://status availableWithKey metadata over Streamable HTTP", async () => {
       const seenResponses: Response[] = [];
       await withWorkerClient(
         createWorkerHandler({ edgeCache: null }),
@@ -197,7 +197,7 @@ describe("Cloudflare Worker remote MCP server", () => {
             version: DEFAULT_VERSION,
             activePacks: ["geo", "weather", "mobility", "business", "civic"],
             skippedPacks: ["keyed"],
-            toolCount: 16,
+            toolCount: 17,
             registeredTools: [...EXPECTED_DEFAULT_TOOLS],
             availableWithKey: [
               {
@@ -245,7 +245,7 @@ describe("Cloudflare Worker remote MCP server", () => {
           expect(tools.map((tool) => tool.name)).toEqual([...EXPECTED_DEFAULT_TOOLS]);
 
           const { rawText, payload } = await readStatusResource(client);
-          expect(payload.toolCount).toBe(16);
+          expect(payload.toolCount).toBe(17);
           expect(payload.availableWithKey).toHaveLength(3);
           expect(rawText).not.toContain("should-never-unlock-");
         },

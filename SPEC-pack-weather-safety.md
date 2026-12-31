@@ -4,7 +4,7 @@
 **Map:** [CAPABILITY-MAP.md](./CAPABILITY-MAP.md)
 
 ## Objective
-Provide zero-key German weather, civil protection warnings, river flood gauges, air quality measurements, consumer product/food recalls, and Foreign Office travel advisories.
+Provide zero-key German weather, civil protection warnings, river flood gauges, air quality measurements, DWD pollen & UV index data, consumer product/food recalls, and Foreign Office travel advisories.
 
 ## Upstream APIs (All Zero-Key)
 1. **Bright Sky (DWD):** `https://api.brightsky.dev/current_weather`, `/weather`, `/alerts`
@@ -13,8 +13,9 @@ Provide zero-key German weather, civil protection warnings, river flood gauges, 
 4. **Umweltbundesamt Air Data:** `https://luftdaten.umweltbundesamt.de/api/air-data/v4/...`
 5. **Lebensmittelwarnung:** Official `lebensmittelwarnung.de` RSS 2.0 XML feeds (`rssnewsfeed_Alle_DE.xml?type=...`)
 6. **Auswärtiges Amt:** `https://www.auswaertiges-amt.de/opendata/travelwarning` & `/travelwarning/{contentId}`
+7. **DWD Open Data (health alerts):** `https://opendata.dwd.de/climate_environment/health/alerts/s31fg.json` (pollen) & `.../alerts/uvi.json` (UV index)
 
-## Tools Exposed (6)
+## Tools Exposed (7)
 
 ### 1. `de_weather`
 - **Input:** `{ lat?: number, lon?: number, city?: string, date?: string (YYYY-MM-DD), includeAlerts?: boolean (default true) }`
@@ -44,6 +45,11 @@ Provide zero-key German weather, civil protection warnings, river flood gauges, 
 ### 6. `de_travel_advisory`
 - **Input:** `{ country: string (ISO-2 code e.g. "JP" or country name e.g. "Japan"), includeDetails?: boolean (default false) }`
 - **Behavior:** Looks up the country in `auswaertiges-amt.de/opendata/travelwarning` (cached 1h), returns `warning` / `partialWarning` / `situationWarning` flags, last-modified timestamp, and when `includeDetails: true`, fetches `/travelwarning/{contentId}` and returns clean plain-text section summaries (HTML stripped and truncated safely).
+- **Cache TTL:** 1h.
+
+### 7. `de_pollen_uv`
+- **Input:** `{ type?: "pollen" | "uv" | "both" (default "both"), region?: string, city?: string, allergen?: string (German name or English alias e.g. "birch") }`
+- **Behavior:** Fetches the DWD pollen (`s31fg.json`) and UV index (`uvi.json`) health-alert feeds in parallel, filters pollen entries by case-insensitive `region` / `city` substring match and optional `allergen`, and returns per-feed `{ lastUpdate, count, totalMatched, regions | cities }` with danger levels (e.g. `strong`, `moderate`, `low`).
 - **Cache TTL:** 1h.
 
 ## Testing & Success Criteria

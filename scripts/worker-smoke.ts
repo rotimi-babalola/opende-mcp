@@ -4,7 +4,7 @@ import { REDACTED, redactSecrets } from "../src/core/redact.js";
 
 export const EXPECTED_HEALTHZ_STATUS = "ok";
 export const EXPECTED_HEALTHZ_RUNTIME = "cloudflare-workers";
-export const EXPECTED_DEFAULT_TOOL_COUNT = 16;
+export const EXPECTED_DEFAULT_TOOL_COUNT = 17;
 export const EXPECTED_SERVER_NAME = "opende-mcp";
 export const FORBIDDEN_KEYED_TOOLS = [
   "de_fuel_prices",

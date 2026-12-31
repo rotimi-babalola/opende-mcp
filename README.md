@@ -2,7 +2,7 @@
 
 [![OpenDE MCP – listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-github-rotimi-babalola-opende-mcp?utm_source=badge)
 
-Give your AI assistant live, verified answers from **16 zero-key official German & EU public APIs**—returning compact, HTML-stripped JSON grounded with explicit `{ source, retrievedAt, cached }` attribution instead of hallucinated facts or stale web-search snippets.
+Give your AI assistant live, verified answers from **17 zero-key official German & EU public APIs**—returning compact, HTML-stripped JSON grounded with explicit `{ source, retrievedAt, cached }` attribution instead of hallucinated facts or stale web-search snippets.
 
 Connect directly over **zero-install Cloudflare Workers Streamable HTTP** or run locally with **`npx`** (Node.js 20+). Need fuel prices, Bundestag legislative bills, or Lobbyregister disclosures too? Unlock **3 optional keyed tools** per request with your own free API key—off by default, never stored on the server.
 
@@ -13,7 +13,7 @@ Connect directly over **zero-install Cloudflare Workers Streamable HTTP** or run
 - **Journalists & civic-tech researchers** — query Tagesschau public news, Abgeordnetenwatch parliamentary roll-call votes and committees, and optional Bundestag DIP bills or Lobbyregister disclosures with primary-source attribution.
 - **AI agent builders** — drop in a compact, read-only (`readOnlyHint: true`), `zod`-validated German open-data layer capped at `16,000` characters per response with pack-level filtering (`?packs=`, `X-Mcp-Packs`, `--packs`) so you never bloat your model's context window.
 
-> **Kurzüberblick (Deutsch):** `opende-mcp` ist ein **MCP-Server für offene deutsche & EU-Daten** (Cloudflare Workers Remote-MCP & lokales `npx`-CLI). **16 Werkzeuge funktionieren sofort ohne API-Key**: DWD Wetter (Bright Sky), NINA-Warnungen, Autobahn-Verkehrsmeldungen, SMARD Stromnetz & erneuerbare Energien, EU-VIES USt-IdNr.-Prüfung, EZB-Wechselkurse, OpenPLZ Postleitzahlen, Photon-Geocoding, gesetzliche Feiertage & Schulferien, PEGELONLINE Wasserstände, UBA Luftqualität, Lebensmittelwarnungen, Auswärtiges-Amt-Reisehinweise, Tagesschau-Nachrichten und Abgeordnetenwatch-Abstimmungen — plus 3 optionale API-Key-Tools (Tankerkönig, Bundestag DIP, Lobbyregister). Jede Antwort liefert kompaktes JSON mit `{ source, retrievedAt, cached }` Quellenangabe.
+> **Kurzüberblick (Deutsch):** `opende-mcp` ist ein **MCP-Server für offene deutsche & EU-Daten** (Cloudflare Workers Remote-MCP & lokales `npx`-CLI). **17 Werkzeuge funktionieren sofort ohne API-Key**: DWD Wetter (Bright Sky), DWD Pollen- & UV-Index, NINA-Warnungen, Autobahn-Verkehrsmeldungen, SMARD Stromnetz & erneuerbare Energien, EU-VIES USt-IdNr.-Prüfung, EZB-Wechselkurse, OpenPLZ Postleitzahlen, Photon-Geocoding, gesetzliche Feiertage & Schulferien, PEGELONLINE Wasserstände, UBA Luftqualität, Lebensmittelwarnungen, Auswärtiges-Amt-Reisehinweise, Tagesschau-Nachrichten und Abgeordnetenwatch-Abstimmungen — plus 3 optionale API-Key-Tools (Tankerkönig, Bundestag DIP, Lobbyregister). Jede Antwort liefert kompaktes JSON mit `{ source, retrievedAt, cached }` Quellenangabe.
 
 ---
 
@@ -213,7 +213,7 @@ The hosted Cloudflare Worker stores **zero** third-party API keys, and all 3 key
 Prefer running locally over `stdio` or hosting your own local Streamable HTTP endpoint? Run directly with `npx`:
 
 ```bash
-# Default zero-key stdio transport (16 tools)
+# Default zero-key stdio transport (17 tools)
 npx -y opende-mcp
 
 # Filter to specific packs to keep context lean
@@ -294,14 +294,14 @@ Every tool is read-only (`readOnlyHint: true`, `destructiveHint: false`, `idempo
 
 ### Pack Overview
 
-| Pack       | Default State           | Tools | Coverage                                                                          |
-| ---------- | ----------------------- | ----- | --------------------------------------------------------------------------------- |
-| `geo`      | Enabled (zero-key)      | 4     | Postcodes (PLZ), geocoding, public & school holidays                              |
-| `weather`  | Enabled (zero-key)      | 6     | DWD weather, NINA warnings, river gauges, air quality, recalls, travel advisories |
-| `mobility` | Enabled (zero-key)      | 2     | Autobahn live status & SMARD electricity grid mix                                 |
-| `business` | Enabled (zero-key)      | 2     | ECB exchange rates & EU VIES VAT validation                                       |
-| `civic`    | Enabled (zero-key)      | 2     | Tagesschau public news & Abgeordnetenwatch parliamentary data                     |
-| `keyed`    | Off unless key supplied | 3     | Tankerkönig fuel prices, Bundestag DIP bills, Bundestag Lobbyregister             |
+| Pack       | Default State           | Tools | Coverage                                                                                           |
+| ---------- | ----------------------- | ----- | -------------------------------------------------------------------------------------------------- |
+| `geo`      | Enabled (zero-key)      | 4     | Postcodes (PLZ), geocoding, public & school holidays                                               |
+| `weather`  | Enabled (zero-key)      | 7     | DWD weather, NINA warnings, river gauges, air quality, DWD pollen & UV, recalls, travel advisories |
+| `mobility` | Enabled (zero-key)      | 2     | Autobahn live status & SMARD electricity grid mix                                                  |
+| `business` | Enabled (zero-key)      | 2     | ECB exchange rates & EU VIES VAT validation                                                        |
+| `civic`    | Enabled (zero-key)      | 2     | Tagesschau public news & Abgeordnetenwatch parliamentary data                                      |
+| `keyed`    | Off unless key supplied | 3     | Tankerkönig fuel prices, Bundestag DIP bills, Bundestag Lobbyregister                              |
 
 ### `geo` — Geography & Holidays (4 zero-key tools)
 
@@ -312,16 +312,17 @@ Every tool is read-only (`readOnlyHint: true`, `destructiveHint: false`, `idempo
 | `de_public_holidays` | Chronological national or state public holidays (`year` 2020–2035, `state` `BW`–`TH` or `"NATIONAL"`) with `isTodayHoliday` and `nextHoliday` helpers. | [Feiertage API](https://feiertage-api.de/)                                                                      | 24h       |
 | `de_school_holidays` | State school vacation periods (`state` `BW`–`TH`, optional `startDate` / `endDate`, range ≤ 1095 days) with duration and active-today flags.           | [Mehr-Schulferien](https://www.mehr-schulferien.de/), fallback [OpenHolidays](https://www.openholidaysapi.org/) | 24h       |
 
-### `weather` — Weather, Civil Protection, Environment & Safety (6 zero-key tools)
+### `weather` — Weather, Civil Protection, Environment & Safety (7 zero-key tools)
 
-| Tool                   | Purpose & Key Inputs                                                                                                                                                                     | Upstream Source                                            | Cache TTL                     |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------- |
-| `de_weather`           | Current weather, hourly summaries, and active DWD weather alerts by `lat`/`lon` or `city` (auto-geocoded via Photon), plus optional `date` and `includeAlerts`.                          | [Bright Sky (DWD)](https://brightsky.dev/)                 | 10m (weather) / 3m (alerts)   |
-| `de_official_warnings` | Civil protection alerts across `mowas`, `dwd`, `lhp`, `police`, and `katwarn` by 12-digit district `ars`, `source`, `severity`, `query`, and `limit`.                                    | [NINA (`warnung.bund.de`)](https://warnung.bund.de/)       | 3m                            |
-| `de_river_levels`      | Real-time federal waterway and river gauge water levels (`W`, cm), state (`normal`/`low`/`high`), and trend filtered by `river` (e.g. `RHEIN`, `ELBE`, `DONAU`), `station`, and `limit`. | [PEGELONLINE (WSV)](https://www.pegelonline.wsv.de/)       | 10m                           |
-| `de_air_quality`       | Air quality index ratings and latest hourly pollutant measurements (`pollutant`: `PM2.5`, `PM10`, `NO2`, `O3`, or `all`) filtered by `city`, `state`, and `limit`.                       | [Umweltbundesamt (UBA)](https://www.umweltbundesamt.de/)   | 15m (1h station/ref metadata) |
-| `de_food_recalls`      | Official German food, cosmetics, and consumer product recalls (`category`, `state`, `query`, `limit`) with HTML stripped to clean text.                                                  | [Lebensmittelwarnung](https://www.lebensmittelwarnung.de/) | 15m                           |
-| `de_travel_advisory`   | German Foreign Office travel & safety warnings by ISO-2/ISO-3 `country` code or country name, with optional `includeDetails` plain-text sections.                                        | [Auswärtiges Amt](https://www.auswaertiges-amt.de/)        | 1h                            |
+| Tool                   | Purpose & Key Inputs                                                                                                                                                                       | Upstream Source                                                                             | Cache TTL                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------- |
+| `de_weather`           | Current weather, hourly summaries, and active DWD weather alerts by `lat`/`lon` or `city` (auto-geocoded via Photon), plus optional `date` and `includeAlerts`.                            | [Bright Sky (DWD)](https://brightsky.dev/)                                                  | 10m (weather) / 3m (alerts)   |
+| `de_official_warnings` | Civil protection alerts across `mowas`, `dwd`, `lhp`, `police`, and `katwarn` by 12-digit district `ars`, `source`, `severity`, `query`, and `limit`.                                      | [NINA (`warnung.bund.de`)](https://warnung.bund.de/)                                        | 3m                            |
+| `de_river_levels`      | Real-time federal waterway and river gauge water levels (`W`, cm), state (`normal`/`low`/`high`), and trend filtered by `river` (e.g. `RHEIN`, `ELBE`, `DONAU`), `station`, and `limit`.   | [PEGELONLINE (WSV)](https://www.pegelonline.wsv.de/)                                        | 10m                           |
+| `de_air_quality`       | Air quality index ratings and latest hourly pollutant measurements (`pollutant`: `PM2.5`, `PM10`, `NO2`, `O3`, or `all`) filtered by `city`, `state`, and `limit`.                         | [Umweltbundesamt (UBA)](https://www.umweltbundesamt.de/)                                    | 15m (1h station/ref metadata) |
+| `de_food_recalls`      | Official German food, cosmetics, and consumer product recalls (`category`, `state`, `query`, `limit`) with HTML stripped to clean text.                                                    | [Lebensmittelwarnung](https://www.lebensmittelwarnung.de/)                                  | 15m                           |
+| `de_travel_advisory`   | German Foreign Office travel & safety warnings by ISO-2/ISO-3 `country` code or country name, with optional `includeDetails` plain-text sections.                                          | [Auswärtiges Amt](https://www.auswaertiges-amt.de/)                                         | 1h                            |
+| `de_pollen_uv`         | Current DWD pollen danger levels (hazel, alder, ash, birch, grasses, rye, mugwort, ragweed) and UV index forecasts by `region`, `city`, `allergen`, and `type` (`pollen` / `uv` / `both`). | [DWD Open Data (health alerts)](https://opendata.dwd.de/climate_environment/health/alerts/) | 1h                            |
 
 ### `mobility` — Transport & Energy Grid (2 zero-key tools)
 
@@ -497,7 +498,7 @@ npm install
    npm run deploy:worker
    ```
 
-No API key secrets need to be configured on Cloudflare—the deployed Worker exposes all 16 zero-key tools immediately, and callers can optionally pass their own `X-*-Api-Key` headers per request.
+No API key secrets need to be configured on Cloudflare—the deployed Worker exposes all 17 zero-key tools immediately, and callers can optionally pass their own `X-*-Api-Key` headers per request.
 
 For automated GitHub Actions CI/CD, least-privilege Cloudflare API token setup, custom domains, live smoke verification, and production rollback procedures, see [DEPLOYMENT.md](./DEPLOYMENT.md).
 

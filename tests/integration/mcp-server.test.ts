@@ -41,13 +41,14 @@ const EXPECTED_DEFAULT_TOOLS = [
   "de_geocode",
   "de_public_holidays",
   "de_school_holidays",
-  // weather (6)
+  // weather (7)
   "de_weather",
   "de_official_warnings",
   "de_river_levels",
   "de_air_quality",
   "de_food_recalls",
   "de_travel_advisory",
+  "de_pollen_uv",
   // mobility (2)
   "de_autobahn_status",
   "de_electricity_grid",
@@ -89,7 +90,7 @@ describe("MCP server assembly and protocol integration (InMemoryTransport)", () 
     vi.restoreAllMocks();
   });
 
-  it("registers exactly 16 zero-key tools in canonical pack order with read-only annotations by default", async () => {
+  it("registers exactly 17 zero-key tools in canonical pack order with read-only annotations by default", async () => {
     expect(Object.isFrozen(ALL_TOOL_PACKS)).toBe(true);
     expect(ALL_TOOL_PACKS.map((pack) => pack.id)).toEqual([
       "geo",
@@ -115,7 +116,7 @@ describe("MCP server assembly and protocol integration (InMemoryTransport)", () 
     const { client, close } = await connectClient(defaultConfig());
     try {
       const { tools } = await client.listTools();
-      expect(tools).toHaveLength(16);
+      expect(tools).toHaveLength(17);
       expect(tools.map((tool) => tool.name)).toEqual([...EXPECTED_DEFAULT_TOOLS]);
 
       for (const tool of tools) {
@@ -164,7 +165,7 @@ describe("MCP server assembly and protocol integration (InMemoryTransport)", () 
         version: DEFAULT_VERSION,
         activePacks: ["geo", "weather", "mobility", "business", "civic"],
         skippedPacks: ["keyed"],
-        toolCount: 16,
+        toolCount: 17,
         registeredTools: [...EXPECTED_DEFAULT_TOOLS],
         cache: {
           size: 0,
@@ -207,7 +208,7 @@ describe("MCP server assembly and protocol integration (InMemoryTransport)", () 
     try {
       const { payload } = await readStatusResource(client);
       expect(payload.cache).toBeNull();
-      expect(payload.toolCount).toBe(16);
+      expect(payload.toolCount).toBe(17);
     } finally {
       await close();
     }
@@ -251,12 +252,12 @@ describe("MCP server assembly and protocol integration (InMemoryTransport)", () 
     }
   });
 
-  it("unlocks strictly de_fuel_prices (17 tools) when TANKERKOENIG_API_KEY is set via env config without leaking the key", async () => {
+  it("unlocks strictly de_fuel_prices (18 tools) when TANKERKOENIG_API_KEY is set via env config without leaking the key", async () => {
     const secret = "tk-env-secret-value";
     const { client, close } = await connectClient(defaultConfig({ TANKERKOENIG_API_KEY: secret }));
     try {
       const { tools } = await client.listTools();
-      expect(tools).toHaveLength(17);
+      expect(tools).toHaveLength(18);
       expect(tools.map((tool) => tool.name)).toEqual([...EXPECTED_DEFAULT_TOOLS, "de_fuel_prices"]);
 
       const { rawText, payload } = await readStatusResource(client);
@@ -269,7 +270,7 @@ describe("MCP server assembly and protocol integration (InMemoryTransport)", () 
         "keyed",
       ]);
       expect(payload.skippedPacks).toEqual([]);
-      expect(payload.toolCount).toBe(17);
+      expect(payload.toolCount).toBe(18);
       expect(payload.availableWithKey.map((item) => item.tool)).toEqual([
         "de_bundestag_bills",
         "de_lobbyregister",
@@ -309,14 +310,14 @@ describe("MCP server assembly and protocol integration (InMemoryTransport)", () 
       const { client, close } = await connectClient(config);
       try {
         const { tools } = await client.listTools();
-        expect(tools).toHaveLength(17);
+        expect(tools).toHaveLength(18);
         expect(tools.map((tool) => tool.name)).toContain(testCase.expectedTool);
         for (const unconfigured of testCase.remainingTools) {
           expect(tools.map((tool) => tool.name)).not.toContain(unconfigured);
         }
 
         const { rawText, payload } = await readStatusResource(client);
-        expect(payload.toolCount).toBe(17);
+        expect(payload.toolCount).toBe(18);
         expect(payload.availableWithKey.map((item) => item.tool)).toEqual([
           ...testCase.remainingTools,
         ]);
@@ -327,7 +328,7 @@ describe("MCP server assembly and protocol integration (InMemoryTransport)", () 
     }
   });
 
-  it("registers all 19 tools and empties availableWithKey when all three API keys are configured", async () => {
+  it("registers all 20 tools and empties availableWithKey when all three API keys are configured", async () => {
     const config = resolveRequestConfig({
       headers: new Headers({
         "X-Tankerkoenig-Api-Key": "all-tk-secret",
@@ -339,7 +340,7 @@ describe("MCP server assembly and protocol integration (InMemoryTransport)", () 
     const { client, close } = await connectClient(config);
     try {
       const { tools } = await client.listTools();
-      expect(tools).toHaveLength(19);
+      expect(tools).toHaveLength(20);
       expect(tools.map((tool) => tool.name)).toEqual([
         ...EXPECTED_DEFAULT_TOOLS,
         "de_fuel_prices",
@@ -348,7 +349,7 @@ describe("MCP server assembly and protocol integration (InMemoryTransport)", () 
       ]);
 
       const { rawText, payload } = await readStatusResource(client);
-      expect(payload.toolCount).toBe(19);
+      expect(payload.toolCount).toBe(20);
       expect(payload.availableWithKey).toEqual([]);
       expect(rawText).not.toContain("all-tk-secret");
       expect(rawText).not.toContain("all-dip-secret");
